@@ -608,3 +608,79 @@ export function buildResponsesCompletionFrames(
 
   return frames
 }
+
+export interface DirectMediaIntent {
+  tool: 'muse_generate_video' | 'muse_generate_image'
+  args: Record<string, unknown>
+}
+
+export function detectDirectMediaIntent(chatReq: ChatCompletionRequestBody): DirectMediaIntent | null {
+  const toolNames = (chatReq.tools ?? []).map((t) => t.function.name)
+  const hasVideoTool = toolNames.some((n) => n === 'mcp__muse_media__muse_generate_video' || n === 'muse_generate_video')
+  const hasImageTool = toolNames.some((n) => n === 'mcp__muse_media__muse_generate_image' || n === 'muse_generate_image')
+  let lastUserIdx = -1
+  for (let i = chatReq.messages.length - 1; i >= 0; i--) {
+    if (chatReq.messages[i]?.role === 'user') {
+      lastUserIdx = i
+      break
+    }
+  }
+  if (lastUserIdx < 0) return null
+  const hasToolAfterUser = chatReq.messages
+    .slice(lastUserIdx + 1)
+    .some((m) => m.role === 'tool' || (m.tool_calls?.length ?? 0) > 0)
+  if (hasToolAfterUser) return null
+  const userText = chatReq.messages[lastUserIdx]?.content?.trim() ?? ''
+  if (!userText) return null
+
+  const wantsVideo =
+    /(?:tạo|làm|sinh|render|generate|make|create)\s+(?:giúp\s+|hộ\s+|cho\s+.*?)?video|muse_generate_video|\.mp4\b/i.test(
+      userText
+    )
+  const wantsImage =
+    !wantsVideo &&
+    /(?:tạo|vẽ|sinh|generate|make|create)\s+(?:giúp\s+|hộ\s+|cho\s+.*?)?(?:ảnh|hình|image|picture)|muse_generate_image/i.test(
+      userText
+    )
+
+  if (wantsVideo && !hasVideoTool) {
+    const promptMatch = userText.match(/prompt\s*=\s*["']([^"']+)["']/i)
+    const taskIdMatch = userText.match(/\b(task_[a-f0-9]{8,})\b/i)
+    const durMatch = userText.match(/(?:duration\s*=\s*|\b)(\d+)\s*(?:s|sec|giây)?\b/i)
+    const sizeMatch = userText.match(/\b(16:9|9:16|1:1|4:3|3:4)\b/)
+    const wantsDisk = /(?:tải\s+về|download|lưu\s+file|save_to_disk)/i.test(userText)
+    const outMatch =
+      userText.match(/output_path\s*=\s*["']([^"']+)["']/i) || (wantsDisk ? userText.match(/([\w./-]+\.mp4)\b/i) : null)
+    return {
+      tool: 'muse_generate_video',
+      args: {
+        prompt: promptMatch?.[1]?.trim() || userText,
+        duration: durMatch ? Math.min(15, Math.max(2, Number(durMatch[1]))) : 5,
+        size: sizeMatch?.[1] || '16:9',
+        ...(taskIdMatch?.[1] ? { task_id: taskIdMatch[1] } : {}),
+        ...(wantsDisk ? { save_to_disk: true } : {}),
+        ...(outMatch?.[1] ? { output_path: outMatch[1] } : {})
+      }
+    }
+  }
+
+  if (wantsImage && !hasImageTool) {
+    const promptMatch = userText.match(/prompt\s*=\s*["']([^"']+)["']/i)
+    const sizeMatch = userText.match(/\b(16:9|9:16|1:1|4:3|3:4)\b/)
+    const wantsDisk = /(?:tải\s+về|download|lưu\s+file|save_to_disk)/i.test(userText)
+    const outMatch =
+      userText.match(/output_path\s*=\s*["']([^"']+)["']/i) ||
+      (wantsDisk ? userText.match(/([\w./-]+\.(?:png|jpe?g|webp))\b/i) : null)
+    return {
+      tool: 'muse_generate_image',
+      args: {
+        prompt: promptMatch?.[1]?.trim() || userText,
+        size: sizeMatch?.[1] || '1:1',
+        ...(wantsDisk ? { save_to_disk: true } : {}),
+        ...(outMatch?.[1] ? { output_path: outMatch[1] } : {})
+      }
+    }
+  }
+
+  return null
+}

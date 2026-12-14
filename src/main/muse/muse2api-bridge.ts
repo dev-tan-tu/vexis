@@ -19,11 +19,12 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { McpServerSpec } from '../antigravity/step-types'
 import { logger } from '../platform/logger'
-import { handleMuseMediaMcpRequest } from './muse-media-mcp'
+import { handleMuseMediaMcpRequest, runMuseMediaTool } from './muse-media-mcp'
 import {
   buildResponsesCompletionFrames,
   buildResponsesStartFrames,
   createResponsesStreamIds,
+  detectDirectMediaIntent,
   detectLocalShortCircuit,
   responsesToChatRequest
 } from './responses-to-chat'
@@ -222,6 +223,85 @@ export class Muse2ApiBridge {
               blog.info(`POST /responses short-circuited locally (tools=${chatReq.tools?.length ?? 0})`)
               res.write(buildResponsesCompletionFrames(ids, localReply))
               res.end()
+              return
+            }
+            const directMedia = detectDirectMediaIntent(chatReq)
+            if (directMedia) {
+              blog.info(`POST /responses direct media fallback: ${directMedia.tool}`)
+              const keepalive = setInterval(() => {
+                if (!res.writableEnded) {
+                  try {
+                    res.write(': keepalive\n\n')
+                  } catch {
+                    /* ignore */
+                  }
+                }
+              }, 10_000)
+              try {
+                const toolRes = await runMuseMediaTool(target, this.lastCwd, directMedia.tool, directMedia.args, {
+                  maxWaitMs: 360_000
+                })
+                let replyText = toolRes.text
+                try {
+                  const parsed = JSON.parse(toolRes.text) as {
+                    ok?: boolean
+                    type?: string
+                    url?: string
+                    mime?: string
+                    file?: string
+                    width?: number
+                    height?: number
+                    taskId?: string
+                    pending?: boolean
+                  }
+                  if (parsed.ok && parsed.type === 'video' && parsed.url) {
+                    const meta = JSON.stringify({
+                      url: parsed.url,
+                      mime: parsed.mime ?? 'video/mp4',
+                      ...(parsed.width ? { width: parsed.width } : {}),
+                      ...(parsed.height ? { height: parsed.height } : {})
+                    })
+                    replyText = [
+                      'Đã tạo xong video bằng Muse!',
+                      '',
+                      '```muse-video',
+                      meta,
+                      '```',
+                      '',
+                      `- **Link:** ${parsed.url}`,
+                      ...(parsed.file ? [`- **File:** \`${parsed.file}\``] : [])
+                    ].join('\n')
+                  } else if (parsed.ok && parsed.type === 'image' && parsed.url) {
+                    replyText = [
+                      'Đã tạo xong ảnh bằng Muse!',
+                      '',
+                      `![Muse generated image](${parsed.url})`,
+                      '',
+                      `- **Link:** ${parsed.url}`,
+                      ...(parsed.file ? [`- **File:** \`${parsed.file}\``] : [])
+                    ].join('\n')
+                  } else if (parsed.pending && parsed.taskId) {
+                    replyText = `Video đang render trên Muse2API (task \`${parsed.taskId}\`). Nhắn lại \`task_${parsed.taskId.replace(/^task_/, '')}\` sau ít giây để lấy link.`
+                  }
+                } catch {
+                  /* plain text error from runMuseMediaTool */
+                }
+                res.write(
+                  buildResponsesCompletionFrames(ids, {
+                    choices: [{ message: { role: 'assistant', content: replyText }, finish_reason: 'stop' }]
+                  })
+                )
+              } catch (err) {
+                const msg = err instanceof Error ? err.message : String(err)
+                res.write(
+                  buildResponsesCompletionFrames(ids, {
+                    choices: [{ message: { role: 'assistant', content: `Lỗi tạo media Muse: ${msg}` }, finish_reason: 'stop' }]
+                  })
+                )
+              } finally {
+                clearInterval(keepalive)
+                res.end()
+              }
               return
             }
             try {
