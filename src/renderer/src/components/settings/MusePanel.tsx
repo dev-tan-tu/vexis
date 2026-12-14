@@ -13,7 +13,7 @@ import { EFFORT_OPTIONS } from './options'
 import { EngineHead } from './EngineStatus'
 import { withCurrent } from './engine-controls'
 import { EngineCompactGroup } from './EngineCompactRow'
-import { Button, Select } from '../controls'
+import { Button, Select, Switch } from '../controls'
 
 const EFFORTS = EFFORT_OPTIONS.filter((o) => capsOf('muse').efforts.includes(o.value))
 const api = window.api
@@ -68,11 +68,17 @@ export function MusePanel({ active }: { active: boolean }) {
   const museProfile = useStore((s) => s.museProfile)
   const museProfiles = useStore((s) => s.museProfiles)
   const metaProvider = useStore((s) => s.providers.find((p) => p.id === 'meta'))
+  const setProviderKey = useStore((s) => s.setProviderKey)
+  const clearProviderKey = useStore((s) => s.clearProviderKey)
+  const saveProviderSettings = useStore((s) => s.saveProviderSettings)
   const setMuseProfile = useStore((s) => s.setMuseProfile)
   const addMuseProfile = useStore((s) => s.addMuseProfile)
   const removeMuseProfile = useStore((s) => s.removeMuseProfile)
   const [proxyDraft, setProxyDraft] = useState(museProxyUrl)
   const [tokenDraft, setTokenDraft] = useState(museProxyToken)
+  const [apiBaseDraft, setApiBaseDraft] = useState(metaProvider?.baseUrl ?? 'https://muse.khanhhub.cc.cd/v1')
+  const [apiKeyDraft, setApiKeyDraft] = useState('')
+  const [apiModelsDraft, setApiModelsDraft] = useState((metaProvider?.models ?? ['muse-spark-1.3', 'muse-spark-1.2', 'muse-ember']).join(', '))
   const [newProfileName, setNewProfileName] = useState('')
   const [copiedCmd, setCopiedCmd] = useState(false)
   const t = useT()
@@ -84,6 +90,14 @@ export function MusePanel({ active }: { active: boolean }) {
   useEffect(() => {
     setTokenDraft(museProxyToken)
   }, [museProxyToken])
+
+  useEffect(() => {
+    if (metaProvider?.baseUrl) setApiBaseDraft(metaProvider.baseUrl)
+  }, [metaProvider?.baseUrl])
+
+  useEffect(() => {
+    if (metaProvider?.models?.length) setApiModelsDraft(metaProvider.models.join(', '))
+  }, [metaProvider?.models])
 
   useEffect(() => {
     if (active) void loadEngineAuth(undefined, 'muse')
@@ -144,9 +158,126 @@ export function MusePanel({ active }: { active: boolean }) {
     ...museProfiles.map((p) => ({ value: p, label: p }))
   ]
 
+  const saveMetaApiKey = async () => {
+    const key = apiKeyDraft.trim()
+    if (!key) return
+    await setProviderKey('meta', key)
+    setApiKeyDraft('')
+    if (!metaProvider?.enabled) {
+      const base = apiBaseDraft.trim()
+      await saveProviderSettings('meta', { enabled: true, ...(base ? { baseUrl: base } : {}) })
+    }
+    await loadEngineAuth('restart', 'muse')
+  }
+
+  const saveMetaBaseUrl = async () => {
+    const base = apiBaseDraft.trim()
+    await saveProviderSettings('meta', {
+      enabled: true,
+      ...(base ? { baseUrl: base } : {})
+    })
+    await loadEngineAuth('restart', 'muse')
+  }
+
+  const saveMetaModels = async () => {
+    const list = apiModelsDraft
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+    await saveProviderSettings('meta', list.length ? { models: list } : {})
+    await loadEngineAuth('restart', 'muse')
+  }
+
   return (
     <>
       <EngineHead engine="muse" />
+      <SetGroup label="Muse2API (Recommended — No VPN)">
+        <SettingRow
+          label="Enable Muse2API"
+          consq={
+            metaProvider?.enabled && metaProvider?.hasKey
+              ? `Connected · ${metaProvider.baseUrl || 'default endpoint'}`
+              : 'Paste your Muse2API Base URL and API Key (m2a-…) below.'
+          }
+          teach="Connects Muse directly to a self-hosted Muse2API server (supports chat, code, image & video without a desktop VPN)."
+        >
+          <Switch
+            on={Boolean(metaProvider?.enabled)}
+            ariaLabel="Enable Muse2API"
+            onChange={(enabled) => {
+              void saveProviderSettings('meta', { enabled }).then(() => loadEngineAuth('restart', 'muse'))
+            }}
+          />
+        </SettingRow>
+        <SettingRow
+          label="Muse2API Base URL"
+          consq="Endpoint ending in /v1 (e.g. https://your-muse2api/v1 or http://127.0.0.1:18610/v1)"
+        >
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+            <input
+              type="text"
+              className="set-input"
+              style={{ width: 250 }}
+              placeholder="https://muse.khanhhub.cc.cd/v1"
+              value={apiBaseDraft}
+              onChange={(e) => setApiBaseDraft(e.target.value)}
+            />
+            <Button small onClick={() => void saveMetaBaseUrl()}>
+              Save
+            </Button>
+          </div>
+        </SettingRow>
+        <SettingRow
+          label="Muse2API Key"
+          consq={
+            metaProvider?.hasKey
+              ? 'API key saved in OS Keychain — paste a new key to replace.'
+              : 'From <data_dir>/api_key or MUSE2API_API_KEY on your Muse2API server.'
+          }
+        >
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+            <input
+              type="password"
+              className="set-input"
+              style={{ width: 220 }}
+              placeholder={metaProvider?.hasKey ? 'Key saved — paste to replace' : 'm2a-…'}
+              value={apiKeyDraft}
+              onChange={(e) => setApiKeyDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') void saveMetaApiKey()
+              }}
+            />
+            <Button small disabled={!apiKeyDraft.trim()} onClick={() => void saveMetaApiKey()}>
+              Save key
+            </Button>
+            {metaProvider?.hasKey && (
+              <Button
+                small
+                onClick={() => {
+                  void clearProviderKey('meta').then(() => loadEngineAuth('restart', 'muse'))
+                }}
+              >
+                Remove
+              </Button>
+            )}
+          </div>
+        </SettingRow>
+        <SettingRow label="Models" consq="Comma-separated model IDs exposed by your Muse2API server">
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+            <input
+              type="text"
+              className="set-input"
+              style={{ width: 250 }}
+              placeholder="muse-spark-1.3, muse-spark-1.2, muse-ember"
+              value={apiModelsDraft}
+              onChange={(e) => setApiModelsDraft(e.target.value)}
+            />
+            <Button small onClick={() => void saveMetaModels()}>
+              Save
+            </Button>
+          </div>
+        </SettingRow>
+      </SetGroup>
       <SetGroup label="Muse Code CLI (ACP)">
         <SettingRow
           label="CLI Binary"
