@@ -1,6 +1,6 @@
 {
   "name": "claude-code-ui",
-  "version": "2.1.16",
+  "version": "2.2.0",
   "description": "Cross-platform (macOS + Windows) desktop app for the Claude Code agent — claude.ai Code-tab experience",
   "main": "./out/main/index.cjs",
   "author": "Mai Hữu Lợi",
@@ -13,7 +13,9 @@
   "scripts": {
     "dev": "electron-vite dev",
     "build": "npm run typecheck && electron-vite build && node scripts/recompile-bytecode.mjs",
+    "build:plain": "npm run typecheck && BYTECODE=0 electron-vite build",
     "build:dev": "HARDEN=0 electron-vite build",
+    "test:upgrades": "ELECTRON_RUN_AS_NODE=1 ./node_modules/.bin/electron ./node_modules/vitest/vitest.mjs run",
     "start": "electron-vite preview",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json",
     "typecheck:web": "tsc --noEmit -p tsconfig.web.json",

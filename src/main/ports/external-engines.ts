@@ -8,10 +8,18 @@ import type { EngineLimitFeed } from './engine-limit-feed'
 type ExternalEngineHandles = {
   codexEngine?: CodexEnginePort | undefined
   antigravityEngine?: ExternalEnginePort | undefined
+  museEngine?: ExternalEnginePort | undefined
+  externalEngines?: Partial<Record<ExternalEngine, ExternalEnginePort>> | undefined
 }
 
 export function externalEngine(p: ExternalEngineHandles, e: ExternalEngine): ExternalEnginePort | undefined {
-  const handles: Record<ExternalEngine, ExternalEnginePort | undefined> = { codex: p.codexEngine, antigravity: p.antigravityEngine }
+  const fromMap = p.externalEngines?.[e]
+  if (fromMap) return fromMap
+  const handles: Record<ExternalEngine, ExternalEnginePort | undefined> = {
+    codex: p.codexEngine,
+    antigravity: p.antigravityEngine,
+    muse: p.museEngine
+  }
   return handles[e]
 }
 
@@ -20,8 +28,9 @@ export function externalEngines(p: ExternalEngineHandles): ExternalEnginePort[] 
 }
 
 export function limitFeed(p: ExternalEngineHandles, e: ExternalEngine): EngineLimitFeed | undefined {
-  const feeds: Record<ExternalEngine, EngineLimitFeed | undefined> = { codex: p.codexEngine, antigravity: p.antigravityEngine?.limitFeed }
-  return capsOf(e).limits ? feeds[e] : undefined
+  const port = externalEngine(p, e)
+  if (!capsOf(e).limits || !port) return undefined
+  return e === 'codex' ? p.codexEngine : port.limitFeed
 }
 
 export const engineUnavailable = (e: ExternalEngine): string => `${ENGINE_NAME[e]} isn’t available in this build.`

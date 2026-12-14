@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
-import type { AgyTerminalRun, AsideQuestion, EngineAuth, EngineRecheck, ExternalEngine, SupportedModel } from '@shared/protocol'
+import type { AsideQuestion, EngineAuth, EngineRecheck, EngineTerminalRun, ExternalEngine, SupportedModel } from '@shared/protocol'
 import type { AsideAnswer } from './agent-run'
 import type { AsideStream } from './aside-fork'
 import type { CarriedConversation } from './engine-carry'
@@ -17,8 +17,9 @@ export interface ExternalEnginePort {
   cancelInstall?(): void
   askAside?(sessionId: string, source: EngineAsideSource, ask: AsideQuestion, stream: AsideStream): Promise<AsideAnswer | null>
   seedCarry?(frame: CarryText, cwd: string): Promise<CarriedConversation>
-  signInCommand?(run?: AgyTerminalRun): PtyCommand | undefined
-  driveSignInTerminal?(run: AgyTerminalRun, term: SignInTerminal): void
+  binaryChanged?(): Promise<EngineAuth>
+  signInCommand?(run?: EngineTerminalRun): PtyCommand | undefined
+  driveSignInTerminal?(run: EngineTerminalRun, term: SignInTerminal): void
   readonly limitFeed?: EngineLimitFeed | undefined
   readonly sessionRemote?: SessionRemotePort | undefined
   dropSession(sessionId: string): void

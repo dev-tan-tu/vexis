@@ -30,6 +30,9 @@ export function Sidebar() {
   const openNew = useStore((s) => s.openNew)
   const openSearch = useStore((s) => s.openSearch)
   const openDashboard = useStore((s) => s.openDashboard)
+  const openInbox = useStore((s) => s.openInbox)
+  const openRemote = useStore((s) => s.openRemote)
+  const inboxCount = useStore((s) => (s.actionInbox?.pendingGateCount ?? 0) + (s.actionInbox?.verificationFailedCount ?? 0))
   const sessionSort = useStore((s) => s.sessionSort)
   const engAlways = useStore((s) => s.sessionEngineIcons === 'always')
   const firstRun = useStore((s) => s.firstRun)
@@ -88,6 +91,23 @@ export function Sidebar() {
             <Search />
             {t('common.search')}
             <span className="nav-key">{chordLabel('searchAll')}</span>
+          </a>
+          <a
+            className={view === 'inbox' ? 'active' : ''}
+            onClick={openInbox}
+            data-tip="Mission Control — Action Inbox & Pipelines"
+          >
+            <BarChart />
+            Action Inbox
+            {inboxCount > 0 && <span className="nav-key">{inboxCount}</span>}
+          </a>
+          <a
+            className={view === 'remote' ? 'active' : ''}
+            onClick={openRemote}
+            data-tip="Remote SSH/Docker, Mobile Companion, Checkpoints & Rules Sync"
+          >
+            <BarChart />
+            Remote &amp; Hub
           </a>
           <a
             className={view === 'dashboard' || view === 'usage' ? 'active' : ''}

@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect } from 'react'
 import { useStore } from '../store'
 import { readyEngines } from '../store/engine-ready'
 import { onFolderDrop } from './newsession/folder-drop'
-import { Logo } from './icons'
+import appLogo from '../assets/app-logo.png'
 import { EngineRows } from './first-run/EngineRows'
 import { useT } from '../i18n'
 
@@ -29,7 +29,7 @@ export function FirstRun() {
     <div className="landing" onDrop={onFolderDrop}>
       <div className="landing-in narrow">
         <div className="land-logo">
-          <Logo />
+          <img src={appLogo} alt="Vexis" />
         </div>
         <h1>{t('chrome.firstRun.signInToStart')}</h1>
         <EngineRows />

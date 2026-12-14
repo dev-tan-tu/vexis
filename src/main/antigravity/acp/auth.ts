@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
 import { mkdirSync } from 'node:fs'
 import type { EngineAuth, EngineBinaryInfo, EngineRecheck, EngineState } from '@shared/protocol'
+import { ANTIGRAVITY_CODEC, type AcpCodec } from '../../acp/codec'
 import { logger } from '../../platform/logger'
 import type { ProcessTable } from '../../platform/process-table'
 import { modelsOf, readModels, writeModels, type AcpModel } from './models'
@@ -22,6 +23,7 @@ export interface AcpAuthDeps {
   clientInfo: InitializeParams['clientInfo']
   probeDir: string
   catalogFile: string
+  codec?: AcpCodec | undefined
   email?: (() => string | undefined) | undefined
   ladder?: LadderTimings | undefined
   ttlMs?: number | undefined
@@ -117,9 +119,11 @@ export class AcpAuth {
     try {
       mkdirSync(this.deps.probeDir, { recursive: true })
       const { env, table, clientInfo, ladder, probeDir } = this.deps
-      proc = await AcpProcess.open(this.deps.spawn(path), { argv: [...AGY_ACP_ARGV], env: acpEnv(env), cwd: probeDir }, { table, clientInfo, ...(ladder ? { ladder } : {}) })
+      const argv = [...(this.deps.codec?.acpArgv ?? AGY_ACP_ARGV)]
+      proc = await AcpProcess.open(this.deps.spawn(path), { argv, env: acpEnv(env), cwd: probeDir }, { table, clientInfo, ...(ladder ? { ladder } : {}) })
     } catch (err) {
-      log.warn(`agy did not start: ${messageOf(err)}`)
+      const label = this.deps.codec?.binaryName ?? 'agy'
+      log.warn(`${label} did not start: ${messageOf(err)}`)
       const unsupported = err instanceof AcpRpcError && err.code === ACP_LOCAL.badVersion
       return { state: unsupported ? 'unsupported' : 'cant-start', detail: messageOf(err) }
     }
@@ -155,9 +159,10 @@ export class AcpAuth {
     const email = probed.state === 'ready' || probed.state === 'unknown' ? this.deps.email?.() : undefined
     const binary: EngineBinaryInfo | undefined =
       located.kind === 'found' ? { path: located.path, version: this.version ?? '', source: located.source === 'usual' ? 'path' : located.source } : undefined
+    const codec = this.deps.codec ?? ANTIGRAVITY_CODEC
     return {
-      engine: 'antigravity',
-      account: 'google',
+      engine: codec.engine,
+      account: codec.accountKind,
       state: probed.state,
       checkedAt: this.now(),
       supportedVersions: 'ACP v1',

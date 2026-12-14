@@ -1,0 +1,23 @@
+{
+  "modeIds": { "default": null, "acceptEdits": null, "plan": null, "auto": null },
+  "modeVia": "config",
+  "steer": { "reply": "with-turn", "lands": "fold" },
+  "cancel": { "answersCancelled": true, "killsChildren": false },
+  "resume": "resume",
+  "compact": { "viaCommand": true, "emitsUpdates": true },
+  "usage": { "updates": true, "perTurnTokens": false },
+  "mcpHttp": true,
+  "nativePlan": false,
+  "alwaysOptions": false,
+  "elicitation": true,
+  "autoCompactRatio": 0.85,
+  "toolNames": {},
+  "remote": {
+    "command": false,
+    "link": "none",
+    "phonePrompt": "none",
+    "turnEnd": "quiet",
+    "answeredElsewhere": "none",
+    "persistsAcrossResume": false
+  }
+}

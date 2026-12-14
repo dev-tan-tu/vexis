@@ -68,6 +68,7 @@ import { createSchedulesSlice } from './store/slices/schedules'
 import { createPlacementsSlice } from './store/slices/placements'
 import { createToolWindowsSlice } from './store/slices/tool-windows'
 import { createThreadSnapSlice } from './store/slices/thread-snap'
+import { createOrchestrationSlice } from './store/slices/orchestration'
 import { carryFoldDefault } from './store/fold-carry'
 import { seedStatuses } from './store/session-status'
 import { intakeEvents } from './store/event-intake'
@@ -182,6 +183,7 @@ export const useStore = create<State>((set, get, store) => ({
   ...createPlacementsSlice(set, get, store),
   ...createToolWindowsSlice(set, get, store),
   ...createThreadSnapSlice(set, get, store),
+  ...createOrchestrationSlice(set, get, store),
 
   async init() {
     const [projects, projectLinks, sessions, groups, workspaces, workspaceTabs, account, settings] =
@@ -237,6 +239,11 @@ export const useStore = create<State>((set, get, store) => ({
     void get().loadSchedules()
     void get().loadUpdateState()
     void get().loadAnalytics()
+    void get().loadActionInbox()
+    void get().loadSandboxAvailability()
+    setInterval(() => {
+      get().hibernateIdleSessions()
+    }, 60_000)
 
     mediaCleanup?.()
     watchSignIn(get)

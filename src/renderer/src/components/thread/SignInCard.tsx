@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
 import { useState } from 'react'
-import { AGY_SIGN_IN_TITLE, AGY_VERIFY_TITLE, CLAUDE_SIGNED_OUT_TITLE, CODEX_SIGN_IN_TITLE, NO_CREDITS_TITLE, PAST_DUE_TITLE, subscriptionPastDue } from '@shared/sign-in-title'
+import { AGY_SIGN_IN_TITLE, AGY_VERIFY_TITLE, CLAUDE_SIGNED_OUT_TITLE, CODEX_SIGN_IN_TITLE, MUSE_SIGN_IN_TITLE, NO_CREDITS_TITLE, PAST_DUE_TITLE, subscriptionPastDue } from '@shared/sign-in-title'
 import { useStore, type ThreadItem } from '../../store'
 import { userPrompt } from '../../store/composer-return'
 import { claudeSignedOut, liveSignInCard, type SignInCardKind } from '../../store/sign-in-state'
@@ -28,12 +28,14 @@ const ACTION: Record<SignInCardKind, SignInAction> = {
   'expired': { label: 'thread.report.signIn', tip: 'thread.signIn.codexTip', open: signIn({ engine: 'codex' }) },
   'key': { tip: 'thread.signIn.keyTip', open: signIn({ engine: 'codex', tab: 'apiKey' }) },
   'agy-google': { label: 'thread.report.signIn', tip: 'thread.signIn.agyTip', open: signIn({ engine: 'antigravity' }) },
-  'agy-verify': { label: 'thread.signIn.verify', tip: 'thread.signIn.verifyTip', open: signIn({ engine: 'antigravity', verify: true }) }
+  'agy-verify': { label: 'thread.signIn.verify', tip: 'thread.signIn.verifyTip', open: signIn({ engine: 'antigravity', verify: true }) },
+  'muse-meta': { label: 'thread.report.signIn', tip: 'thread.signIn.museTip', open: (s) => s.openSettings('muse') }
 }
 
 function titleOf(kind: SignInCardKind): string {
   if (kind === 'claude') return CLAUDE_SIGNED_OUT_TITLE
   if (kind === 'agy-verify') return AGY_VERIFY_TITLE
+  if (kind === 'muse-meta') return MUSE_SIGN_IN_TITLE
   return kind === 'agy-google' ? AGY_SIGN_IN_TITLE : CODEX_SIGN_IN_TITLE[kind]
 }
 
@@ -41,6 +43,7 @@ function stillOut(kind: SignInCardKind, s: State): boolean {
   if (kind === 'claude') return claudeSignedOut(s)
   if (kind === 'agy-google') return s.engineAuth.antigravity?.state !== 'ready'
   if (kind === 'agy-verify') return true
+  if (kind === 'muse-meta') return s.engineAuth.muse?.state !== 'ready'
   return !s.codexFreshLogin && !(kind === 'signed-out' && s.engineAuth.codex?.state === 'ready')
 }
 

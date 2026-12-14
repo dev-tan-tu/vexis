@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
 import { randomUUID } from 'node:crypto'
-import { AGY_ACP_ID_PREFIX, agyAgentSessionId, agyConversationId } from '@shared/antigravity'
+import { ANTIGRAVITY_CODEC, type AcpCodec } from '../../acp/codec'
 import type { HistoryItem } from '@shared/protocol'
 import type { CarriedConversation, ForkFate, RewindFate } from '../../ports'
 import { cutBeforePrompt, type CarryText } from '../../transcript'
@@ -13,6 +13,7 @@ import { renderHandoff } from './handoff-frame'
 
 export interface HandoffDeps extends CopyDeps {
   cache: HistoryCache
+  codec?: AcpCodec | undefined
   history(agentSessionId: string): Promise<HistoryItem[]>
 }
 
@@ -21,7 +22,7 @@ interface Retired {
   next: string
 }
 
-const newCid = (): string => `${AGY_ACP_ID_PREFIX}${newConversationId()}`
+const newCid = (codec: AcpCodec): string => `${codec.acpIdPrefix}${newConversationId()}`
 
 export function deleteConversation(deps: Pick<HandoffDeps, 'cache' | 'ledgers' | 'records' | 'record'>, cid: string): void {
   deps.cache.forget(cid)
@@ -35,22 +36,26 @@ export class AcpHandoffs {
 
   public constructor(private readonly deps: HandoffDeps) {}
 
+  private get codec(): AcpCodec {
+    return this.deps.codec ?? ANTIGRAVITY_CODEC
+  }
+
   public async forkBefore(agentSessionId: string, anchor: string | undefined): Promise<ForkFate> {
-    const cid = agyConversationId(agentSessionId)
+    const cid = this.codec.conversationId(agentSessionId)
     const k = anchor === undefined ? undefined : ordinalOf(this.deps.ledgers.of(cid).entries(), anchor)
     const next = await this.seed(cid, k === undefined ? undefined : anchor, k)
-    return next ? { kind: 'forked', agentSessionId: agyAgentSessionId(next) } : { kind: 'fresh' }
+    return next ? { kind: 'forked', agentSessionId: this.codec.agentSessionId(next) } : { kind: 'fresh' }
   }
 
   public async rewindBefore(agentSessionId: string, anchor: string): Promise<RewindFate> {
-    const cid = agyConversationId(agentSessionId)
+    const cid = this.codec.conversationId(agentSessionId)
     const k = ordinalOf(this.deps.ledgers.of(cid).entries(), anchor)
     if (k === undefined) throw new Error('That message isn’t in this thread any more.')
     const next = k === 0 ? undefined : await this.seed(cid, anchor, k)
     if (!next) return { kind: 'fresh' }
     this.deps.ledgers.of(next).addEarlier(cid)
     this.retired.set(next, { old: cid, next })
-    return { kind: 'forked', agentSessionId: agyAgentSessionId(next) }
+    return { kind: 'forked', agentSessionId: this.codec.agentSessionId(next) }
   }
 
   public turnStarting(cid: string): void {
@@ -63,25 +68,25 @@ export class AcpHandoffs {
   }
 
   public seedCarry(frame: CarryText, cwd: string): CarriedConversation {
-    const cid = newCid()
+    const cid = newCid(this.codec)
     const step: AcpStep = { id: `${cid}:0`, trajectoryId: cid, parentTrajectoryId: '', index: 0, type: 'TEXT_RESPONSE', source: 'USER', target: 'UNKNOWN', status: 'DONE', text: frame.text }
     this.deps.ledgers.create(cid, { entries: [{ anchor: randomUUID(), kind: 'carry', turnId: 'carry' }], cwd })
     this.deps.record.step(cid, step)
     this.deps.record.meta(cid, { acpSessionId: '', cwd, dirs: [], pendingCarry: frame.text, nextIndex: 1 })
-    return { agentSessionId: agyAgentSessionId(cid), turns: frame.turns, summary: false, omitted: frame.omitted }
+    return { agentSessionId: this.codec.agentSessionId(cid), turns: frame.turns, summary: false, omitted: frame.omitted }
   }
 
   private async seed(cid: string, anchor: string | undefined, k: number | undefined): Promise<string | undefined> {
     const { deps } = this
     const cut = cutOf(deps.record.load(cid), deps.ledgers.of(cid).entries(), k)
     if (!cut.steps.length) return undefined
-    const next = newCid()
+    const next = newCid(this.codec)
     copyConversation(deps, { from: cid, next }, cut, await this.frameOf(cid, anchor))
     return next
   }
 
   public async frameOf(cid: string, anchor: string | undefined): Promise<string | undefined> {
-    const items = await this.deps.history(agyAgentSessionId(cid))
+    const items = await this.deps.history(this.codec.agentSessionId(cid))
     const window = this.deps.records.latestUsage(cid)?.contextWindow
     return renderHandoff(anchor === undefined ? items : cutBeforePrompt(items, anchor), window)?.text
   }

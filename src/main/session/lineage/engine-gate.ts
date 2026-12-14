@@ -3,7 +3,7 @@ import type { AgentEngine, EngineUnavailableReason, ExternalEngine, PlanUsageBuc
 import { isExternalEngine } from '@shared/engines'
 import { externalEngine, limitFeed, type Ports } from '../../ports'
 
-type EngineGatePorts = Pick<Ports, 'codexEngine' | 'antigravityEngine' | 'planUsageCache'>
+type EngineGatePorts = Pick<Ports, 'codexEngine' | 'antigravityEngine' | 'museEngine' | 'externalEngines' | 'planUsageCache'>
 
 export class EngineGate {
   public constructor(private readonly ports: EngineGatePorts) {}

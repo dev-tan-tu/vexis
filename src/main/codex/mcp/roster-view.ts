@@ -18,7 +18,7 @@ export const CODEX_MCP_CAPABILITIES: McpCapabilities = {
 
 type NoChatGpt = Extract<CodexAppsState, { state: 'needs-chatgpt-login' }>['account']
 
-const WITHOUT_CHATGPT: Record<NoChatGpt, AuthWithoutConnectors> = { apiKey: 'api-key', bedrock: 'bedrock', provider: 'provider' }
+const WITHOUT_CHATGPT: Record<NoChatGpt, AuthWithoutConnectors> = { apiKey: 'api-key', bedrock: 'bedrock', provider: 'provider', meta: 'provider' }
 
 function appsAbsent(apps: CodexAppsState | undefined): McpRoster['connectors'] {
   if (apps?.state === 'needs-chatgpt-login') return WITHOUT_CHATGPT[apps.account]

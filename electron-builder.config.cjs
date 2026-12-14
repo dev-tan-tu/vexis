@@ -15,8 +15,8 @@ const codexResources = (platform) => [
 const flavor = process.env.APP_FLAVOR === 'shanflow' ? 'shanflow' : 'prime'
 
 const IDENTITY = {
-  prime: { appId: 'com.loimai.claudecoffee.prime', productName: 'ShanFlow Prime' },
-  shanflow: { appId: 'com.loimai.shanflow', productName: 'ShanFlow' }
+  prime: { appId: 'com.loimai.claudecoffee.prime', productName: 'Vexis Prime' },
+  shanflow: { appId: 'com.loimai.shanflow', productName: 'Vexis' }
 }
 
 const { appId, productName } = IDENTITY[flavor]
@@ -34,6 +34,7 @@ module.exports = {
   forceCodeSigning: process.env.SHANFLOW_FORCE_SIGNING === '1',
   publish: null,
   extraResources: [
+    { from: 'build/icon.png', to: 'icon.png' },
     { from: 'build/THIRD-PARTY-NOTICES.txt', to: 'THIRD-PARTY-NOTICES.txt' },
     { from: 'node_modules/electron/dist/LICENSE', to: 'LICENSE.electron.txt' },
     { from: 'node_modules/electron/dist/LICENSES.chromium.html', to: 'LICENSES.chromium.html' }

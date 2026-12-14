@@ -24,6 +24,7 @@ export const engineCommands: { [K in keyof EngineApi]: BridgeFn<K> } = {
   downloadEngine: command('downloadEngine'),
   cancelEngineDownload: command('cancelEngineDownload'),
   startAgySignInTerminal: command('startAgySignInTerminal'),
+  startEngineSignInTerminal: command('startEngineSignInTerminal'),
   getEngineLimits: command('getEngineLimits'),
   getEngineLimitHistory: command('getEngineLimitHistory'),
   approveAutoDenial: command('approveAutoDenial')

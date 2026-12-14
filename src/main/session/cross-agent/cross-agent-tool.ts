@@ -17,7 +17,9 @@ const SHAPE = {
       "The whole task: it starts with none of this conversation. Name the files or area and what to report back, with the file paths and lines you'll need to check it. It reads and searches this folder but can't change files or ask anyone anything."
     ),
   model: z.string().optional().describe("A model id for that engine, only when the user named one. Leave it out for that engine's default."),
-  effort: z.enum(['low', 'medium', 'high', 'extra']).optional().describe('Reasoning effort, only when the user named one.')
+  effort: z.enum(['low', 'medium', 'high', 'extra']).optional().describe('Reasoning effort, only when the user named one.'),
+  mode: z.enum(['read-only', 'worktree-write']).optional().describe('Defaults to read-only. Use worktree-write only when this session owns an isolated git worktree and the worker should edit files inside it.'),
+  allowedCommands: z.array(z.string()).optional().describe('Optional allowlisted command prefixes (e.g. ["npm test", "npm run typecheck"]) for worktree-write workers.')
 }
 
 export const CROSS_AGENT_TOOLS: readonly AppToolDef[] = [
@@ -37,8 +39,8 @@ export function crossAgentToolServer(agents: Pick<CrossAgents, 'start'>): AppToo
     call: async (origin, tool, args) => {
       const a = z.object(SHAPE).safeParse(args)
       if (tool !== CROSS_AGENT_TOOL || !a.success) return `Error: invalid arguments for ${tool}.`
-      const { engine, description, prompt, model, effort } = a.data
-      return agents.start(origin, { engine, description, prompt, model, effort })
+      const { engine, description, prompt, model, effort, mode, allowedCommands } = a.data
+      return agents.start(origin, { engine, description, prompt, model, effort, mode, allowedCommands })
     }
   }
 }

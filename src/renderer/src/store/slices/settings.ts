@@ -99,8 +99,20 @@ export interface SettingsSlice {
   codexThinking: ThinkingMode
   antigravityModel?: ModelId | undefined
   antigravityThinking?: ThinkingMode | undefined
+  museModel?: ModelId | undefined
+  museThinking?: ThinkingMode | undefined
+  museProxyUrl: string
+  museProxyToken: string
+  museProfile: string
+  museProfiles: string[]
   codexCompactAt: number
   antigravityCompactAt: number
+  museCompactAt: number
+  verificationGateEnabled: boolean
+  verificationGateMaxRetries: number
+  verificationGateCommand: string
+  worktreeSandboxEnabled: boolean
+  sessionHibernateAfterMin: number
   outputStyle: string
   notifyOnNeedsYou: boolean
   notifyOnTurnEnd: boolean
@@ -116,6 +128,18 @@ export interface SettingsSlice {
   setCodexThinking(thinking: ThinkingMode): void
   setAntigravityModel(model: ModelId): void
   setAntigravityThinking(thinking: ThinkingMode): void
+  setMuseModel(model: ModelId): void
+  setMuseThinking(thinking: ThinkingMode): void
+  setMuseProxyUrl(url: string): void
+  setMuseProxyToken(token: string): void
+  setMuseProfile(profile: string): void
+  addMuseProfile(name: string): void
+  removeMuseProfile(name: string): void
+  setVerificationGateEnabled(on: boolean): void
+  setVerificationGateMaxRetries(n: number): void
+  setVerificationGateCommand(cmd: string): void
+  setWorktreeSandboxEnabled(on: boolean): void
+  setSessionHibernateAfterMin(mins: number): void
   setEngineCompactAt(engine: ExternalEngine, compactAt: number): void
   setOutputStyle(style: string): void
   listOutputStyles(sessionId: string): Promise<string[]>
@@ -176,6 +200,16 @@ export const createSettingsSlice: Slice<SettingsSlice> = (set, get) => ({
   codexThinking: CODEX_DEFAULT_THINKING,
   codexCompactAt: 0,
   antigravityCompactAt: 0,
+  museCompactAt: 0,
+  museProxyUrl: '',
+  museProxyToken: '',
+  museProfile: 'default',
+  museProfiles: [],
+  verificationGateEnabled: false,
+  verificationGateMaxRetries: 2,
+  verificationGateCommand: '',
+  worktreeSandboxEnabled: false,
+  sessionHibernateAfterMin: 15,
   outputStyle: '',
   notifyOnNeedsYou: true,
   notifyOnTurnEnd: false,
@@ -209,6 +243,67 @@ export const createSettingsSlice: Slice<SettingsSlice> = (set, get) => ({
     if (isWorkflowTier(antigravityThinking)) return
     set({ antigravityThinking })
     bestEffort(api.saveSettings({ antigravityThinking }), 'saveSettings')
+  },
+  setMuseModel: (museModel) => {
+    set({ museModel })
+    bestEffort(api.saveSettings({ museModel }), 'saveSettings')
+  },
+  setMuseThinking: (museThinking) => {
+    if (isWorkflowTier(museThinking)) return
+    set({ museThinking })
+    bestEffort(api.saveSettings({ museThinking }), 'saveSettings')
+  },
+  setMuseProxyUrl: (raw) => {
+    const museProxyUrl = raw.trim()
+    set({ museProxyUrl })
+    bestEffort(api.saveSettings({ museProxyUrl: museProxyUrl || undefined }), 'saveSettings')
+  },
+  setMuseProxyToken: (raw) => {
+    const museProxyToken = raw.trim()
+    set({ museProxyToken })
+    bestEffort(api.saveSettings({ museProxyToken: museProxyToken || undefined }), 'saveSettings')
+  },
+  setMuseProfile: (raw) => {
+    const museProfile = raw.trim() || 'default'
+    set({ museProfile })
+    bestEffort(api.saveSettings({ museProfile: museProfile === 'default' ? undefined : museProfile }), 'saveSettings')
+  },
+  addMuseProfile: (raw) => {
+    const clean = raw.trim().replace(/[^a-zA-Z0-9._-]+/g, '-')
+    if (!clean || clean === 'default') return
+    const cur = get().museProfiles
+    const next = cur.includes(clean) ? cur : [...cur, clean]
+    set({ museProfiles: next, museProfile: clean })
+    bestEffort(api.saveSettings({ museProfiles: next, museProfile: clean }), 'saveSettings')
+  },
+  removeMuseProfile: (name) => {
+    const next = get().museProfiles.filter((p) => p !== name)
+    const museProfile = get().museProfile === name ? 'default' : get().museProfile
+    set({ museProfiles: next, museProfile })
+    bestEffort(
+      api.saveSettings({ museProfiles: next, museProfile: museProfile === 'default' ? undefined : museProfile }),
+      'saveSettings'
+    )
+  },
+  setVerificationGateEnabled: (verificationGateEnabled) => {
+    set({ verificationGateEnabled })
+    bestEffort(api.saveSettings({ verificationGateEnabled }), 'saveSettings')
+  },
+  setVerificationGateMaxRetries: (verificationGateMaxRetries) => {
+    set({ verificationGateMaxRetries })
+    bestEffort(api.saveSettings({ verificationGateMaxRetries }), 'saveSettings')
+  },
+  setVerificationGateCommand: (verificationGateCommand) => {
+    set({ verificationGateCommand })
+    bestEffort(api.saveSettings({ verificationGateCommand: verificationGateCommand.trim() || undefined }), 'saveSettings')
+  },
+  setWorktreeSandboxEnabled: (worktreeSandboxEnabled) => {
+    set({ worktreeSandboxEnabled })
+    bestEffort(api.saveSettings({ worktreeSandboxEnabled }), 'saveSettings')
+  },
+  setSessionHibernateAfterMin: (sessionHibernateAfterMin) => {
+    set({ sessionHibernateAfterMin })
+    bestEffort(api.saveSettings({ sessionHibernateAfterMin }), 'saveSettings')
   },
   setEngineCompactAt: (engine, compactAt) => {
     const key = ENGINES[engine].settingsKeys!.compact

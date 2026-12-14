@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
+import type { AcpCodec } from '../../acp/codec'
 import { logger } from '../../platform/logger'
 import type { ProcessTable } from '../../platform/process-table'
 import { acpEnv, AcpProcess, AGY_ACP_ARGV, type LadderTimings, type SpawnAgy } from './process'
@@ -10,6 +11,7 @@ export interface OneShotDeps {
   table: ProcessTable
   clientInfo: InitializeParams['clientInfo']
   ladder?: LadderTimings | undefined
+  codec?: AcpCodec | undefined
   own?: ((agyId: string) => void) | undefined
 }
 
@@ -32,7 +34,8 @@ export class AcpOneShots {
 
   public start(cwd: string, signal: AbortSignal): OneShot {
     const { deps } = this
-    const proc = new AcpProcess(deps.spawn([...AGY_ACP_ARGV], acpEnv(deps.env), cwd), { table: deps.table, clientInfo: deps.clientInfo, ...(deps.ladder ? { ladder: deps.ladder } : {}) })
+    const argv = [...(deps.codec?.acpArgv ?? AGY_ACP_ARGV)]
+    const proc = new AcpProcess(deps.spawn(argv, acpEnv(deps.env), cwd), { table: deps.table, clientInfo: deps.clientInfo, ...(deps.ladder ? { ladder: deps.ladder } : {}) })
     this.live.add(proc)
     let answer = (): void => void proc.stop()
     const abort = (): void => answer()

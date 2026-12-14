@@ -11,7 +11,7 @@ import { forkOnto } from './fork-onto'
 
 const slog = logger('session-fork-rewind')
 
-type CrossEngineForkPorts = Pick<Ports, 'sessionStore' | 'transcripts' | 'carry' | 'codexEngine' | 'antigravityEngine' | 'planUsageCache'>
+type CrossEngineForkPorts = Pick<Ports, 'sessionStore' | 'transcripts' | 'carry' | 'codexEngine' | 'antigravityEngine' | 'museEngine' | 'externalEngines' | 'planUsageCache'>
 
 export interface CrossEngineForkHost {
   carrySeedParams(session: Session): Omit<CarrySeedParams, 'agentSessionId'>

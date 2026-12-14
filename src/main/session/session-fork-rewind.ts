@@ -19,7 +19,7 @@ const slog = logger('session-fork-rewind')
 
 type SessionForkRewindPorts = Pick<
   Ports,
-  'sessionStore' | 'transcripts' | 'interrupted' | 'answeredQuestions' | 'carry' | 'codexEngine' | 'antigravityEngine' | 'planUsageCache' | 'usage'
+  'sessionStore' | 'transcripts' | 'interrupted' | 'answeredQuestions' | 'carry' | 'codexEngine' | 'antigravityEngine' | 'museEngine' | 'externalEngines' | 'planUsageCache' | 'usage'
 >
 
 export interface SessionForkRewindHost {

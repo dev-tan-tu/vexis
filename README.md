@@ -1,81 +1,69 @@
-# ShanFlow
+<p align="center">
+  <img src="build/icon.png" alt="Vexis logo" width="128" height="128" />
+</p>
 
-**A calm desktop workspace for Claude Code, Codex and Antigravity.** Hand real work to a coding agent, run several at once, and
-stay focused while they work.
+<h1 align="center">Vexis</h1>
 
-Free, for macOS and Windows. **[Download it at shanflow.dev](https://shanflow.dev)** On Linux, [build it from
-source](#building).
+<p align="center">
+  <strong>A unified desktop workspace for Claude Code, OpenAI Codex, Google Antigravity, and Muse AI.</strong><br />
+  Built on <a href="https://shanflow.dev">ShanFlow</a> — hand real work to multiple coding agents side by side and stay focused while they run.
+</p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-ink.webp">
-  <img alt="ShanFlow with Claude, Codex and Antigravity sessions side by side in one sidebar" src=".github/assets/hero-paper.webp">
-</picture>
+---
+
+## About & Origin
+
+**Vexis** is a customized, four-engine evolution built on top of **[ShanFlow](https://shanflow.dev)** (originally created by Mai Hữu Lợi at [thebigseadev/shanflow](https://github.com/thebigseadev/shanflow)). It preserves ShanFlow's calm, local-first desktop architecture and existing session/data compatibility while unifying **four AI coding engines** — **Claude Code**, **Codex**, **Antigravity**, and **Muse AI** — under a single cohesive brand and workflow.
 
 ## What it does
 
-ShanFlow runs Claude Code, Codex and Google's Antigravity with your own sign-in, side by side in one app.
+Vexis runs **Claude Code**, **OpenAI Codex**, **Google Antigravity**, and **Muse AI** with your own sign-in, side by side in one desktop app.
 
-- **Three engines, one workspace.** Pick Claude, Codex or Antigravity for each session. ShanFlow installs what an
-  engine needs and signs you in; Antigravity runs through Google's `agy` with your Google account. Sessions can
-  message each other and start nested sessions of their own.
-- **Organized the way work is.** Projects, sessions, nested sessions, worktrees and groups in one sidebar, with search
-  across every session.
-- **Review before you trust.** Changes shows every edit with its git context (diffs, history, commits) next to the
-  thread. Files lets you browse the project and compare it with a branch without leaving the app.
-- **Panels where you want them.** Open Changes, Files and the other panels as a popover, a dock, full screen or a
-  separate window.
-- **Smart Run.** Start your project's run and test commands from the app, with an agent that can read the output.
-- **Side chats.** Ask a quick question beside the thread without interrupting the work.
-- **Know your limits.** Your Claude or ChatGPT plan usage in the sidebar, and Insights on where your tokens go.
-- **⌘K for everything.** One command palette for every action.
-- **Bring your history.** Your existing Claude Code and Codex sessions show up in the app.
+- **Four engines, one workspace.** Pick Claude Code, Codex, Antigravity (`agy`), or Muse AI (`muse acp` / Muse2API bridge) per session. Sessions can message one another, spawn nested sessions, and register additional ACP-compatible CLI agents via declarative JSON packs.
+- **Organized the way work is.** Projects, sessions, nested sessions, git worktrees, and groups live in one sidebar, with fast full-text search across every transcript.
+- **Review before you trust.** The Changes panel shows every edit with git diffs, history, and commits right next to the thread. Shadow git checkpoints let you snapshot, diff, and safely restore workspace files.
+- **Panels where you want them.** Open Changes, Files, Terminal, or Browser panels as a popover, side dock, full screen, or separate window.
+- **Smart Run & Side Chats.** Launch project dev servers and test commands directly from Vexis so agents can inspect live output, and open side chats beside any thread without interrupting ongoing work.
+- **Multi-engine Limits & Insights.** Track live plan quotas, token usage, and per-engine cost dashboards across Claude, ChatGPT/Codex, Antigravity, and Muse2API accounts.
+- **Rules Sync & Web Companion.** Sync instruction rules across Claude, Codex, Muse, Antigravity, and Cursor, and approve permissions or reply to running sessions from the built-in authenticated **Vexis Companion** web UI.
+- **⌘K for everything.** One command palette for every navigation, panel, and session action.
+- **Seamless ShanFlow & CLI history.** Existing ShanFlow data (`ShanFlow` user data directory), Claude Code sessions, and Codex threads carry over automatically.
 
-## No ShanFlow server in between
+## Direct to your providers — no middleman server
 
-Your code and prompts go only to the provider you chose, Anthropic, OpenAI or Google, exactly as when you run Claude
-Code, Codex or Antigravity yourself. ShanFlow never receives your code, prompts, file names or paths.
+Your code, prompts, and credentials go directly to the provider you choose (Anthropic, OpenAI, Google, or your configured Muse / Muse2API endpoint), exactly as when running their CLIs directly. Vexis does not proxy your code, prompts, file names, or paths through any third-party Vexis or ShanFlow server.
 
-## Licence
+## Building from source
 
-ShanFlow's source is available so you can read it and check what the app does with your code and keys. It is
-licensed under the [PolyForm Strict License 1.0.0](LICENSE.md):
-
-- You may read it, and build and run it for personal, non-commercial use.
-- You may not change it, share copies, or use it in another product or for any commercial purpose. The one
-  exception: you may change it to propose those changes back to ShanFlow in a pull request.
-
-Some parts keep their own licences; see [LICENSE.md](LICENSE.md) and `build/THIRD-PARTY-NOTICES.txt`. The licence
-grants no rights to the ShanFlow name or logo.
-
-The Claude, Codex and Antigravity names and logos are trademarks of Anthropic PBC, OpenAI and Google and are not
-licensed here.
-
-## Feedback and contributions
-
-Found a bug or have an idea? [Open an issue](https://github.com/thebigseadev/shanflow/issues).
-
-Pull requests are welcome too. This repository is a published copy of the app's source, so pull requests aren't
-merged here directly: if we take your change, we bring it into the app ourselves and credit you. By opening a pull
-request, you agree that your change may be used in ShanFlow and published under any licence.
-
-If ShanFlow is useful to you, a star helps other developers find it.
-
-## Building
-
-You need Node.js 20.19 or later, and Claude Code, Codex or Google's `agy` (Antigravity) installed and signed in.
+Requires **Node.js 20.19+** and at least one supported engine CLI installed and signed in (Claude Code, Codex, Google `agy`, or Muse).
 
 ```sh
 npm install
-npm run dev     # run from source
-npm run build   # production build into out/
+npm run dev           # run Vexis from source
+npm run build:plain   # typecheck + production bundle without V8 bytecode compilation
+npm run build         # typecheck + production bundle with V8 bytecode compilation into out/
+npm run test:upgrades # run unit tests
 ```
 
-`npm run build` compiles the main process to V8 bytecode, which means two things: it needs a desktop session (it runs
-Electron itself, so it won't finish over a headless SSH shell), and the result only runs on the machine's own CPU
-architecture. Build on the architecture you intend to run.
+### Packaging
 
-On Linux, `npm run appimage` builds an AppImage into `release/shanflow/`. Linux isn't tested yet, and ShanFlow
-can't install Codex for you there, so install it yourself. Saving keys in ShanFlow needs a keyring, such as GNOME
-Keyring or KWallet.
+```sh
+npm run dist:shanflow     # macOS unpacked app (Vexis.app) in release/shanflow/
+npm run dmg:shanflow      # macOS DMG + ZIP in release/shanflow/
+npm run exe:shanflow      # Windows x64 NSIS installer in release/shanflow/
+npm run appimage          # Linux AppImage in release/shanflow/
+```
+
+> **Note:** `npm run build` compiles the main process to V8 bytecode using Electron, so it requires a desktop session (not a headless SSH shell) and targets the host CPU architecture. On Linux, Codex must be installed manually and credential storage requires a system keyring (such as GNOME Keyring or KWallet).
+
+## Credits & Licence
+
+Vexis is built upon **[ShanFlow](https://shanflow.dev)** by **Mai Hữu Lợi** and remains governed by the [PolyForm Strict License 1.0.0](LICENSE.md):
+
+- You may read, build, and run the source for personal, non-commercial use.
+- Some components retain their own licences; see [LICENSE.md](LICENSE.md) and `build/THIRD-PARTY-NOTICES.txt`.
+- Upstream issues and contributions to ShanFlow belong at [thebigseadev/shanflow](https://github.com/thebigseadev/shanflow).
+
+The **ShanFlow** name and logo belong to their original author. The **Claude**, **Codex**, **Antigravity**, and **Muse AI** names and logos are trademarks of Anthropic PBC, OpenAI, Google, and Meta respectively and are not licensed here.
 
 Required Notice: Copyright 2026 Mai Hữu Lợi

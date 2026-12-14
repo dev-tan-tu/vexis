@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
+import type { AcpCodec } from '../../acp/codec'
 import type { AgentEvent } from '@shared/protocol'
 import type { RemoteOpenFacts } from '../../ports'
 import type { AgyAppTools } from '../app-tools'
@@ -29,6 +30,8 @@ export interface AcpRunDeps {
   cache: HistoryCache
   appTools: AgyAppTools
   profile: AgyProfile
+  codec?: AcpCodec | undefined
+  extraMcpServers?: ((cwd: string) => import('../step-types').McpServerSpec[]) | undefined
   where: OpenRequest['where']
   saveDir(): string
   spent(sessionId: string, cid: string, turnTokens: number): number

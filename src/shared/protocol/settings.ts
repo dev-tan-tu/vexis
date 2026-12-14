@@ -20,6 +20,9 @@ export type ProviderId =
   | 'openrouter'
   | 'openai'
   | 'gemini'
+  | 'meta'
+  | 'ollama'
+  | 'custom'
   | 'ninerouter'
 
 export type ProviderTier = 'passthrough' | 'translate' | 'router'
@@ -52,16 +55,29 @@ export type Density = 'comfortable' | 'compact'
 
 export interface EngineSettings {
   codexBinaryPath?: string | undefined
+  museBinaryPath?: string | undefined
+  museProxyUrl?: string | undefined
+  museProxyToken?: string | undefined
+  museProfile?: string | undefined
+  museProfiles?: string[] | undefined
   codexRemoteControl?: boolean | undefined
   claudeAiConnectors?: boolean | undefined
   codexModel?: ModelId | undefined
   codexThinking?: ThinkingMode | undefined
   antigravityModel?: ModelId | undefined
   antigravityThinking?: ThinkingMode | undefined
+  museModel?: ModelId | undefined
+  museThinking?: ThinkingMode | undefined
   codexCompactAt?: number | undefined
   antigravityCompactAt?: number | undefined
+  museCompactAt?: number | undefined
   newSessionEngine?: AgentEngine | undefined
   outputStyle?: string | undefined
+  verificationGateEnabled?: boolean | undefined
+  verificationGateMaxRetries?: number | undefined
+  verificationGateCommand?: string | undefined
+  worktreeSandboxEnabled?: boolean | undefined
+  sessionHibernateAfterMin?: number | undefined
 }
 
 export interface DisplaySettings {

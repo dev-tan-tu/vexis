@@ -2,7 +2,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { agyAgentSessionId, agyWireModel } from '@shared/antigravity'
+import { ANTIGRAVITY_CODEC, type AcpCodec } from '../acp/codec'
 import type { AgentEngine, UsageCaps, UsageSnapshot } from '@shared/protocol'
 import { logger } from '../platform/logger'
 import type { TokenTurnRecord, UsageTurnSource } from '../ports'
@@ -32,10 +32,14 @@ function parse(text: string): AgyTurnRecord[] {
 }
 
 export class TurnRecords implements UsageTurnSource {
-  public readonly engine: AgentEngine = 'antigravity'
+  public readonly engine: AgentEngine
   public readonly caps: UsageCaps = { cacheReads: true, coldWrites: false, compactions: true, planCard: false }
+  private readonly codec: AcpCodec
 
-  public constructor(private readonly saveDir: () => string) {}
+  public constructor(private readonly saveDir: () => string, codec: AcpCodec = ANTIGRAVITY_CODEC) {
+    this.codec = codec
+    this.engine = codec.engine
+  }
 
   public append(cid: string, rec: AgyTurnRecord): void {
     try {
@@ -77,9 +81,9 @@ export class TurnRecords implements UsageTurnSource {
         out.push({
           at: r.at,
           sessionId: r.sessionId,
-          agentSessionId: agyAgentSessionId(cid),
+          agentSessionId: this.codec.agentSessionId(cid),
           ...r.spend,
-          model: agyWireModel(r.model) ?? UNKNOWN_MODEL,
+          model: this.codec.wireModel(r.model) ?? UNKNOWN_MODEL,
           serviceTier: r.serviceTier,
           ...(r.contextTokens !== undefined ? { contextTokens: r.contextTokens } : {})
         })

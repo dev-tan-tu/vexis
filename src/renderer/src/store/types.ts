@@ -57,6 +57,7 @@ import type { SchedulesSlice } from './slices/schedules'
 import type { PlacementsSlice } from './slices/placements'
 import type { ToolWindowsSlice } from './slices/tool-windows'
 import type { ThreadSnapSlice } from './slices/thread-snap'
+import type { OrchestrationSlice } from './slices/orchestration'
 
 export type { ThreadItem, ThreadNotice, CompactMeta } from './thread-types'
 export type { WfLogLine, WorkflowPlan, SessionTask, TurnChangesScope } from './task-types'
@@ -82,7 +83,7 @@ export type {
 export type { AsideEntry, Aside, AsideQuote, AsidePage, AsideState, AsideReveal } from './aside-types'
 export type { SessionUsage, Forecast } from './usage-types'
 
-export type View = 'firstrun' | 'new' | 'history' | 'session' | 'dashboard' | 'usage' | 'files' | 'schedules'
+export type View = 'firstrun' | 'new' | 'history' | 'session' | 'dashboard' | 'usage' | 'files' | 'schedules' | 'inbox' | 'remote'
 
 export const MAGNIFY_SIZES = [18, 21, 24, 28]
 
@@ -143,7 +144,8 @@ export interface State
     SchedulesSlice,
     PlacementsSlice,
     ToolWindowsSlice,
-    ThreadSnapSlice {
+    ThreadSnapSlice,
+    OrchestrationSlice {
   init(): Promise<void>
   handleEvent(e: AgentEvent): void
   handleEvents(events: AgentEvent[]): void

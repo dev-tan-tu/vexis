@@ -41,6 +41,8 @@ const TAB_KEY: Record<SettingsTab, MessageKey> = {
   claude: 'settings.tab.claude',
   codex: 'settings.tab.codex',
   antigravity: 'settings.tab.antigravity',
+  muse: 'settings.tab.muse',
+  orchestration: 'settings.tab.orchestration',
   permissions: 'settings.tab.permissions',
   skillsapp: 'settings.tab.skills',
   shortcuts: 'settings.tab.shortcuts',
@@ -63,6 +65,8 @@ export const APP_TABS: SettingsTab[] = [
   'claude',
   'codex',
   'antigravity',
+  'muse',
+  'orchestration',
   'permissions',
   'skillsapp',
   'shortcuts'

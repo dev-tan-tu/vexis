@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
-import type { AgentEngine } from '@shared/protocol'
+import type { AgentEngine, ExternalEngine } from '@shared/protocol'
 import { ENGINE_NAME, aName, agentSessionEngine, modelEngine } from '@shared/engines'
 import type { AgentRun, AgentTurns, StartTurnParams } from '../ports'
 
@@ -7,7 +7,11 @@ type StartTurnFn = (p: StartTurnParams) => AgentRun
 type ReviveRunFn = AgentTurns['reviveRun']
 type OpenAsideForkFn = NonNullable<AgentTurns['openAsideFork']>
 
-export function routeStartTurn(claude: StartTurnFn, codex: StartTurnFn, more: { antigravity?: StartTurnFn } = {}): StartTurnFn {
+export function routeStartTurn(
+  claude: StartTurnFn,
+  codex: StartTurnFn,
+  more: Partial<Record<ExternalEngine, StartTurnFn>> = {}
+): StartTurnFn {
   const routes: Partial<Record<AgentEngine, StartTurnFn>> = { claude, codex, ...more }
   return (p) => {
     const resumes = p.resume === undefined ? p.engine : (agentSessionEngine(p.resume) ?? 'claude')

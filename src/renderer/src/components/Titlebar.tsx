@@ -11,6 +11,7 @@ import { ContextMeter } from './titlebar/ContextMeter'
 import { ParentCrumb } from './titlebar/ParentCrumb'
 import { ScheduledCrumb } from './titlebar/ScheduledCrumb'
 import { RemoteControl } from './titlebar/RemoteControl'
+import { CompanionRemoteButton } from './titlebar/CompanionRemoteButton'
 import { RepeatChip, RunChip } from './titlebar/ScheduleChip'
 import { UpdateLink } from './titlebar/UpdateLink'
 import { SessionTitle } from './titlebar/SessionTitle'
@@ -35,7 +36,7 @@ const VIEW_NAME: Partial<Record<View, MessageKey>> = {
 function TitleText({ view }: { view: View }) {
   const name = VIEW_NAME[view]
   const t = useT()
-  return name ? <>ShanFlow <span className="repo">— {t(name)}</span></> : <>ShanFlow</>
+  return name ? <>Vexis <span className="repo">— {t(name)}</span></> : <>Vexis</>
 }
 
 function PlaceTitle({ view, session }: { view: View; session: Session | undefined }) {
@@ -94,6 +95,7 @@ export function Titlebar() {
         {showTools && <ContextMeter />}
         {view !== 'firstrun' && <AttentionRoster />}
         <TitlebarMessages />
+        {view !== 'firstrun' && <CompanionRemoteButton />}
         {view !== 'firstrun' && (
           <button
             className="tb-btn cmd-btn"

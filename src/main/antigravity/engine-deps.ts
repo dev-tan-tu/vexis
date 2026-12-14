@@ -2,6 +2,7 @@
 import type { AppSettings } from '@shared/protocol'
 import type { AnsweredQuestionEntry, AppToolHost } from '../ports'
 import type { ProcessTable } from '../platform/process-table'
+import type { McpServerSpec } from './step-types'
 import type { AgyProfile } from './acp/agy-profile'
 import type { AcpAuthDeps } from './acp/auth'
 import type { FileExists } from './acp/locate'
@@ -26,6 +27,7 @@ export interface AntigravityEngineDeps {
   appVersion: string
   env: NodeJS.ProcessEnv
   appTools?: AppToolHost | undefined
+  extraMcpServers?: ((cwd: string) => McpServerSpec[]) | undefined
   answeredQuestions?: ((agentSessionId: string) => AnsweredQuestionEntry[]) | undefined
   processTable?: ProcessTable | undefined
   platformName?: NodeJS.Platform | undefined

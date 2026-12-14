@@ -5,7 +5,7 @@ import type { Ports, RemoteOpenFacts } from '../../ports'
 import type { TurnConfigResolver } from '../turn/turn-config'
 import type { RemoteSyncCoordinator } from './remote-sync-coordinator'
 
-type RouterPorts = Pick<Ports, 'sessionStore' | 'codexEngine' | 'antigravityEngine' | 'usage'>
+type RouterPorts = Pick<Ports, 'sessionStore' | 'codexEngine' | 'antigravityEngine' | 'museEngine' | 'externalEngines' | 'usage'>
 type Route = 'claude' | 'codex' | 'session' | 'none'
 
 const UNSUPPORTED: RemoteSyncStatus = { state: 'error', reason: 'engine-unsupported' }

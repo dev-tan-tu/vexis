@@ -27,7 +27,10 @@ export function MdImage({ src = '', alt }: { src?: string | undefined; alt?: str
   const url = useLocalImage(path)
 
   const name = alt || (path && leafName(path)) || src
-  if (!path)
+  if (!path) {
+    if (/^https?:\/\//i.test(src)) {
+      return <img className="md-img" src={src} alt={name} loading="lazy" />
+    }
     return src ? (
       <a href={src} target="_blank" rel="noreferrer">
         {name}
@@ -35,6 +38,7 @@ export function MdImage({ src = '', alt }: { src?: string | undefined; alt?: str
     ) : (
       <>{alt}</>
     )
+  }
   if (url === undefined) return null
   if (!url)
     return (

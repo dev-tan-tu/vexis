@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
-import { AGY_ACP_ID_PREFIX, agyAgentSessionId } from '@shared/antigravity'
+import { ANTIGRAVITY_CODEC } from '../../acp/codec'
 import type { AgentEvent, PermissionMode } from '@shared/protocol'
 import type { StartTurnParams } from '../../ports'
 import { newConversationId } from '../conversation'
@@ -81,11 +81,12 @@ export function steerHost(r: RunParts): SteerHost {
 
 export async function clearConversation(r: RunParts): Promise<string> {
   const { deps, params } = r
+  const codec = deps.codec ?? ANTIGRAVITY_CODEC
   const old = params.resume === undefined ? undefined : r.cid()
   if (old !== undefined) await deps.sessions.drop(params.sessionId, 'clear')
-  const cid = `${AGY_ACP_ID_PREFIX}${newConversationId()}`
+  const cid = `${codec.acpIdPrefix}${newConversationId()}`
   if (old !== undefined) deps.ledgers.of(cid).addEarlier(old)
-  params.onAgentSessionId(agyAgentSessionId(cid))
+  params.onAgentSessionId(codec.agentSessionId(cid))
   r.emit({ type: 'conversation.reset', sessionId: params.sessionId })
   return cid
 }

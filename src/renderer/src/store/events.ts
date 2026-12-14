@@ -36,6 +36,7 @@ import { toolWindowsEvents } from './slices/tool-windows'
 import { pluginsEvents } from './slices/plugins'
 import { asidesEvents } from './slices/asides'
 import { updateEvents } from './slices/updates'
+import { orchestrationEvents } from './slices/orchestration'
 
 export { clearChangeTimer } from './slices/review'
 
@@ -73,7 +74,8 @@ export const eventMaps = [
   toolWindowsEvents,
   pluginsEvents,
   asidesEvents,
-  updateEvents
+  updateEvents,
+  orchestrationEvents
 ] as const
 
 type AllOf<U> = (U extends unknown ? (u: U) => void : never) extends (u: infer I) => void ? I : never

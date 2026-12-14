@@ -20,6 +20,7 @@ import { HtmlSpecimen } from './prose/HtmlSpecimen'
 import { keepFileUrls } from './prose/fileLink'
 import { MdImage } from './prose/MdImage'
 import { MermaidBlock } from './prose/MermaidBlock'
+import { MuseVideoBlock } from './prose/MuseVideoBlock'
 import { remarkChatBreaks } from './prose/remark-chat-breaks'
 import { ThreadLink, type LeadAttrs } from './prose/ThreadLink'
 import { newSpawnState, rehypeStreamSpawn, SETTLE_LINGER_MS, syncSpawnMount } from './prose/stream-spawn'
@@ -90,6 +91,7 @@ function PreBlock({ node: _node, children, ...rest }: ComponentProps<'pre'> & { 
         source={<CodeBlock>{children}</CodeBlock>}
       />
     )
+  if (code && (lang === 'muse-video' || lang === 'video')) return <MuseVideoBlock raw={fencedText(code)} />
   return <CodeBlock spawn={spawn}>{children}</CodeBlock>
 }
 

@@ -13,6 +13,7 @@ export type SignInTarget =
   | { engine: 'claude'; signOut?: true | undefined }
   | { engine: 'codex'; tab?: 'chatgpt' | 'apiKey' | undefined; signOut?: true | undefined }
   | { engine: 'antigravity'; verify?: true | undefined; signOut?: true | undefined }
+  | { engine: 'muse'; verify?: true | undefined; signOut?: true | undefined }
 
 export interface SignInSlice {
   claudeSignedIn: boolean | null
@@ -86,6 +87,10 @@ export const createSignInSlice: Slice<SignInSlice> = (set, get) => ({
   },
   openSignIn: (entry, target = { engine: 'claude' }) => {
     if (!('signOut' in target)) usage.count('signIn.opened', { engine: target.engine, need: signInNeed(get(), target.engine), entry })
+    if (target.engine === 'muse') {
+      get().openSettings('muse')
+      return
+    }
     set({ signIn: target })
   },
   closeSignIn: () => {

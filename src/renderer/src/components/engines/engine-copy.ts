@@ -19,7 +19,8 @@ export const STATUS_WORD: Readonly<Record<EngineState, string>> = textRecord({
 export const ENGINE_NEEDS: Readonly<Record<AgentEngine, string>> = textRecord({
   codex: 'chrome.engine.needs.codex',
   claude: 'chrome.engine.needs.claude',
-  antigravity: 'chrome.engine.needs.antigravity'
+  antigravity: 'chrome.engine.needs.antigravity',
+  muse: 'chrome.engine.needs.muse'
 })
 
 export const CODEX_NOTE = textRecord({
@@ -34,26 +35,29 @@ export const CODEX_NOTE = textRecord({
 
 export const DISCLOSURES: readonly string[] = [
   'Codex runs on your own Codex login in ~/.codex, shared with the Codex app and CLI. Codex refreshes that login itself and may rewrite it there.',
-  'Codex sends your requests, including the files and command output it reads, to OpenAI under that login, identified as ShanFlow.',
-  'Codex keeps MCP sign-ins and ShanFlow’s Codex threads, including forks and archived ones, in ~/.codex, where the Codex app and CLI can see them. Turning a Codex MCP server or app off, or always allowing one of its tools, is saved in your Codex config (~/.codex/config.toml), so the Codex app and CLI follow it too.'
+  'Codex sends your requests, including the files and command output it reads, to OpenAI under that login, identified as Vexis.',
+  'Codex keeps MCP sign-ins and Vexis’s Codex threads, including forks and archived ones, in ~/.codex, where the Codex app and CLI can see them. Turning a Codex MCP server or app off, or always allowing one of its tools, is saved in your Codex config (~/.codex/config.toml), so the Codex app and CLI follow it too.'
 ]
 
 export const REPLY_PLACEHOLDER: Readonly<Record<AgentEngine, string>> = textRecord({
   claude: 'chrome.engine.reply.claude',
   codex: 'chrome.engine.reply.codex',
-  antigravity: 'chrome.engine.reply.antigravity'
+  antigravity: 'chrome.engine.reply.antigravity',
+  muse: 'chrome.engine.reply.muse'
 })
 
 export const ANSWER_LABEL: Readonly<Record<AgentEngine, string>> = textRecord({
   claude: 'chrome.engine.answer.claude',
   codex: 'chrome.engine.answer.codex',
-  antigravity: 'chrome.engine.answer.antigravity'
+  antigravity: 'chrome.engine.answer.antigravity',
+  muse: 'chrome.engine.answer.muse'
 })
 
 export const OVERLOAD_TITLE: Readonly<Record<AgentEngine, string>> = textRecord({
   claude: 'chrome.engine.overload.claude',
   codex: 'chrome.engine.overload.codex',
-  antigravity: 'chrome.engine.overload.antigravity'
+  antigravity: 'chrome.engine.overload.antigravity',
+  muse: 'chrome.engine.overload.muse'
 })
 
 export const OPENAI_TERMS_URL = 'https://openai.com/policies/'

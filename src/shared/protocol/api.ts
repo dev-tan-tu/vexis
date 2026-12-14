@@ -20,6 +20,7 @@ import type { MessagingApi } from './messaging'
 import type { NestingApi } from './nesting'
 import type { ScheduleApi } from './schedule'
 import type { GroupApi, WorkspaceApi } from './organization'
+import type { OrchestrationApi } from './orchestration'
 import type { OsApi } from './os'
 import type { PluginsApi } from './plugins'
 import type { ProjectApi, ProjectConfigApi } from './project-config'
@@ -101,4 +102,5 @@ export interface Api
     BrowserMenuApi,
     BrowserAnnotateApi,
     ToolWindowsApi,
-    TasksWindowApi {}
+    TasksWindowApi,
+    OrchestrationApi {}

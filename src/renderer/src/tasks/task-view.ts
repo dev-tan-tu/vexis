@@ -140,7 +140,8 @@ export function effortLabel(level: string): string {
 const REDIRECT: Record<AgentEngine, (subject: string, task: Pick<SessionTask, 'taskId' | 'agentPath'>) => string> = {
   claude: (subject, task) => `Redirect the ${subject} background task (task_id: ${task.taskId}): `,
   codex: (subject, task) => `Redirect the ${subject} agent (agent: ${task.agentPath ?? task.taskId}): `,
-  antigravity: (subject, task) => `Use send_message to tell the ${subject} sub-agent (${task.taskId}): `
+  antigravity: (subject, task) => `Use send_message to tell the ${subject} sub-agent (${task.taskId}): `,
+  muse: (subject, task) => `Redirect the ${subject} Muse worker (${task.taskId}): `
 }
 
 export function redirectPrefill(engine: AgentEngine, subject: string, task: Pick<SessionTask, 'taskId' | 'agentPath'>): string {

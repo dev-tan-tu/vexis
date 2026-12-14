@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
 import type { AgentEvent, HistoryItem, ModelId, TaskEndStatus, TaskUsage, ThinkingMode } from '@shared/protocol'
 
+export type CrossAgentMode = 'read-only' | 'worktree-write'
+
 export interface CrossAgentSpec {
   parentSessionId: string
   taskId: string
@@ -9,6 +11,8 @@ export interface CrossAgentSpec {
   model: ModelId
   effort: ThinkingMode
   signal: AbortSignal
+  mode?: CrossAgentMode | undefined
+  allowedCommands?: readonly string[] | undefined
 }
 
 export interface CrossAgentSink {

@@ -44,10 +44,10 @@ export const computerError = {
   noPermission: (missing: readonly ComputerPermission[]) =>
     fail(
       'no_permission',
-      `ShanFlow doesn't have macOS ${missing.map((p) => PERMISSION[p]).join(' and ')} permission yet. The user can grant it in System Settings › Privacy & Security; after Screen Recording macOS may need ShanFlow reopened.`
+      `Vexis doesn't have macOS ${missing.map((p) => PERMISSION[p]).join(' and ')} permission yet. The user can grant it in System Settings › Privacy & Security; after Screen Recording macOS may need Vexis reopened.`
     ),
   declinedApps: (names: string) => fail('user_declined', `The user didn't allow ${names}.`),
-  ownApp: () => fail('own_app', "That is ShanFlow, the app you are running in. It can't be used by computer use."),
+  ownApp: () => fail('own_app', "That is Vexis, the app you are running in. It can't be used by computer use."),
   noAppAt: (x: number, y: number) => fail('not_found', `There is no app window at (${x}, ${y}). Take a screenshot to see the screen.`),
   notAllowedAt: (app: RunningApp, x: number, y: number) =>
     fail('not_allowed', `${app.name} is at (${x}, ${y}) and isn't allowed in this conversation. ${REQUEST_FIRST}`),

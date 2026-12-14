@@ -47,7 +47,7 @@ export function isCodexSession(s: EngineFacts): boolean {
 }
 
 export function newerThanTestedNote(version: string, testedMax: string): string {
-  return `Codex ${version} is newer than the version ShanFlow was tested with (${testedMax}).`
+  return `Codex ${version} is newer than the version Vexis was tested with (${testedMax}).`
 }
 
 export function enginesMixed(auth: Partial<Record<ExternalEngine, Pick<EngineAuth, 'state'>>>): boolean {

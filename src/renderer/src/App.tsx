@@ -35,6 +35,8 @@ const InsightsView = lazy(() => import('./components/insights/InsightsView').the
 const UsageDetail = lazy(() => import('./components/UsageDetail').then((m) => ({ default: m.UsageDetail })))
 const SchedulesView = lazy(() => import('./components/schedules/SchedulesView').then((m) => ({ default: m.SchedulesView })))
 const FilesView = lazy(() => import('./components/FilesView').then((m) => ({ default: m.FilesView })))
+const ActionInbox = lazy(() => import('./components/ActionInbox').then((m) => ({ default: m.ActionInbox })))
+const RemoteHub = lazy(() => import('./components/RemoteHub').then((m) => ({ default: m.RemoteHub })))
 const Settings = lazy(() => import('./components/Settings').then((m) => ({ default: m.Settings })))
 const McpModal = lazy(() => import('./components/McpModal').then((m) => ({ default: m.McpModal })))
 const PluginsModal = lazy(() => import('./components/plugins/PluginsModal').then((m) => ({ default: m.PluginsModal })))
@@ -55,6 +57,11 @@ export default function App() {
   const browserAway = useStore((s) => s.toolWindows.find((w) => w.tool === 'browser')?.scope.sessionId)
   const activeId = useStore((s) => s.activeId)
   const sidebarOpen = useStore((s) => s.sidebarOpen)
+  const touchSessionVisit = useStore((s) => s.touchSessionVisit)
+
+  useEffect(() => {
+    if (activeId) touchSessionVisit(activeId)
+  }, [activeId, touchSessionVisit])
 
   useEffect(() => {
     log('init')
@@ -105,6 +112,8 @@ export default function App() {
             {view === 'usage' && <UsageDetail />}
             {view === 'schedules' && <SchedulesView />}
             {view === 'files' && <FilesView />}
+            {view === 'inbox' && <ActionInbox />}
+            {view === 'remote' && <RemoteHub />}
           </Suspense>
           {view === 'session' && activeId && (
             <ErrorBoundary key={activeId}>

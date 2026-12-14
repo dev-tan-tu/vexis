@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
-import { DEFAULT_SETTINGS, nominalContextWindow, type AgentEngine, type ExternalEngine, type HistoryPage } from '@shared/protocol'
+import { nominalContextWindow, type AgentEngine, type ExternalEngine, type HistoryPage } from '@shared/protocol'
 import { ENGINE_NAME } from '@shared/engines'
 import type { CarriedConversation, CarryRequest, CarrySeedParams, EngineCarry, ExternalEnginePort, TranscriptStore } from '../ports'
 import { carryBudget, cutBeforePrompt, renderCarry } from '../transcript'
-import { carryToCodex, importClaudeCopy, type CarryToCodexDeps } from './carry-to-codex'
+import { carryToCodex, type CarryToCodexDeps } from './carry-to-codex'
 
 export type SeedClaude = (
   history: HistoryPage,
@@ -25,21 +25,12 @@ export class CarryRouter implements EngineCarry {
 
   public into(target: AgentEngine, req: CarryRequest): Promise<CarriedConversation | undefined> {
     if (target === 'claude') return this.toClaude(req)
-    if (target === 'codex') return req.source.engine === 'claude' ? carryToCodex(this.deps, req.source) : this.twoHopToCodex(req)
+    if (target === 'codex' && req.source.engine === 'claude') return carryToCodex(this.deps, req.source)
     return this.toSeeded(target, req)
   }
 
   private async toClaude(req: CarryRequest): Promise<CarriedConversation | undefined> {
     return this.deps.seedClaude(await this.history(req), req.source.anchor, req.seed, { engine: req.source.engine })
-  }
-
-  private async twoHopToCodex(req: CarryRequest): Promise<CarriedConversation | undefined> {
-    const scratch: CarrySeedParams = { ...req.seed, model: DEFAULT_SETTINGS.model, cwd: req.source.cwd }
-    const budget = carryBudget(windowOf(req.seed.model))
-    const seeded = await this.deps.seedClaude(await this.history(req), req.source.anchor, scratch, { engine: req.source.engine, budget })
-    if (!seeded) return undefined
-    const imported = await importClaudeCopy(this.deps, seeded.agentSessionId, req.source.cwd)
-    return { ...imported, turns: seeded.turns, summary: false, omitted: seeded.omitted }
   }
 
   private async toSeeded(target: ExternalEngine, req: CarryRequest): Promise<CarriedConversation | undefined> {

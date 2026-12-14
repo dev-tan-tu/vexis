@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
 import { mkdirSync, readFileSync } from 'node:fs'
 import { dirname } from 'node:path'
-import { AGY_DEFAULT_MODEL, agyModelId } from '@shared/antigravity'
+import { ANTIGRAVITY_CODEC, type AcpCodec } from '../../acp/codec'
 import type { SupportedModel } from '@shared/protocol'
 import { atomicWriteSync } from '../../platform/atomic-write'
 import { logger } from '../../platform/logger'
@@ -18,8 +18,6 @@ const log = logger('antigravity/acp-models')
 
 const EFFORT: Pick<SupportedModel, 'supportsEffort' | 'supportedEffortLevels'> = { supportsEffort: true, supportedEffortLevels: ['low', 'medium', 'high', 'xhigh'] }
 
-const DEFAULT_ENTRY: SupportedModel = { value: AGY_DEFAULT_MODEL, displayName: 'Default', description: 'Antigravity’s own default', ...EFFORT }
-
 export function modelsOf(options: readonly SessionConfigOption[] | null | undefined): AcpModel[] {
   const option = options?.find((o) => o.category === 'model')
   return (option?.options ?? []).map((o) => ({
@@ -30,11 +28,17 @@ export function modelsOf(options: readonly SessionConfigOption[] | null | undefi
   }))
 }
 
-export function toSupportedModels(models: readonly AcpModel[]): SupportedModel[] {
-  const listed = models.filter((m) => agyModelId(m.value) !== AGY_DEFAULT_MODEL)
+export function toSupportedModels(models: readonly AcpModel[], codec: AcpCodec = ANTIGRAVITY_CODEC): SupportedModel[] {
+  const defaultEntry: SupportedModel = {
+    value: codec.defaultModel,
+    displayName: 'Default',
+    description: codec.defaultModelDescription,
+    ...EFFORT
+  }
+  const listed = models.filter((m) => codec.modelId(m.value) !== codec.defaultModel)
   const target = listed.find((m) => m.current) ?? listed[0]
-  const entry = target ? { ...DEFAULT_ENTRY, resolvedModel: agyModelId(target.value) } : DEFAULT_ENTRY
-  return [entry, ...listed.map((m) => ({ value: agyModelId(m.value), displayName: m.name, description: m.description ?? '', ...EFFORT }))]
+  const entry = target ? { ...defaultEntry, resolvedModel: codec.modelId(target.value) } : defaultEntry
+  return [entry, ...listed.map((m) => ({ value: codec.modelId(m.value), displayName: m.name, description: m.description ?? '', ...EFFORT }))]
 }
 
 export function readModels(file: string): AcpModel[] {

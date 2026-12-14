@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
-import { app, powerMonitor } from 'electron'
+import { existsSync } from 'fs'
+import { join } from 'path'
+import { app, nativeImage, powerMonitor } from 'electron'
 import type { AgentEvent, QuitFacts } from '@shared/protocol'
 import { createWindow, reopenMainWindow } from '../windows/main-window'
 import { keepAppWindowsUnzoomed } from '../windows/window-shared'
@@ -73,6 +75,13 @@ export function registerAppLifecycle(deps: AppLifecycleDeps): AppLifecycle {
   }
   keepAppWindowsUnzoomed()
   app.whenReady().then(() => {
+    if (process.platform === 'darwin' && !app.isPackaged && app.dock) {
+      const devIconPath = join(app.getAppPath(), 'build', 'icon.png')
+      if (existsSync(devIconPath)) {
+        const icon = nativeImage.createFromPath(devIconPath)
+        if (!icon.isEmpty()) app.dock.setIcon(icon)
+      }
+    }
     createWindow()
     powerMonitor.on('shutdown', machineEnding)
     if (process.env.E2E_HEADLESS !== '1') deps.preWarmBoot()

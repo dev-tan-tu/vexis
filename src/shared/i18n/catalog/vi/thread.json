@@ -64,7 +64,7 @@
   "computer.perm.screenFor": "Cho phép xem màn hình",
   "computer.perm.on": "Bật",
   "computer.paneTip": "Mở Cài đặt hệ thống › Quyền riêng tư & Bảo mật › {pane}",
-  "computer.reopenLine": "Sau khi bật, hãy thoát rồi mở lại ShanFlow.",
+  "computer.reopenLine": "Sau khi bật, hãy thoát rồi mở lại Vexis.",
   "computer.openSettings": "Mở Cài đặt",
   "computer.label": "Điều khiển máy tính",
   "computer.title.apps": "Cho phép {apps} trong phiên này",
@@ -74,7 +74,7 @@
   "computer.button.tryAgain": "Thử lại",
   "computer.button.tryAgainTip": "Kiểm tra lại",
   "computer.button.reopen": "Thoát và mở lại",
-  "computer.button.reopenTip": "ShanFlow sẽ mở lại khi Ghi màn hình đã bật",
+  "computer.button.reopenTip": "Vexis sẽ mở lại khi Ghi màn hình đã bật",
   "computer.button.turnOn": "Bật",
   "computer.button.notNow": "Để sau",
   "computer.button.turnOff": "Tắt",
@@ -734,5 +734,10 @@
   "aside.emptyTitle": "Chưa có chat phụ",
   "aside.emptyBody": "Hỏi về phiên này. Phiên chính không bao giờ thấy những gì bạn hỏi ở đây.",
   "aside.all": "Mọi chat phụ",
-  "approval.access.label": "{label}:"
+  "approval.access.label": "{label}:",
+  "carried.leftOut.muse": "suy luận · kết quả công cụ dài đã được rút gọn",
+  "rewind.reason.muse": "Muse không cung cấp file checkpoint kiểu Claude nên không thể tự khôi phục tệp.",
+  "fail.modelGone.muse": "Mô hình này không khả dụng trên tài khoản Meta của bạn",
+  "fail.ended.muse": "Muse đã dừng trước khi kịp trả lời",
+  "signIn.museTip": "Đăng nhập vào Muse Code"
 }

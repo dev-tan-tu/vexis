@@ -28,8 +28,16 @@ export async function openSession(deps: AcpRunDeps, params: StartTurnParams, run
 
 export type OpenFacts = Omit<RemoteOpenFacts, 'resume' | 'permissionMode'>
 
-export async function openRequestOf(deps: Pick<AcpRunDeps, 'appTools' | 'where' | 'settings' | 'windows'>, params: OpenFacts, mode: PermissionMode, at: { signal?: AbortSignal; window?: number } = {}): Promise<OpenRequest> {
-  const specs = await deps.appTools.servers(params.sessionId, params.nextStepsOff === true)
+export async function openRequestOf(
+  deps: Pick<AcpRunDeps, 'appTools' | 'where' | 'settings' | 'windows' | 'extraMcpServers'>,
+  params: OpenFacts,
+  mode: PermissionMode,
+  at: { signal?: AbortSignal; window?: number } = {}
+): Promise<OpenRequest> {
+  const appSpecs = await deps.appTools.servers(params.sessionId, params.nextStepsOff === true)
+  const extraSpecs = deps.extraMcpServers?.(params.cwd) ?? []
+  const seen = new Set(appSpecs.map((s) => s.name))
+  const specs = [...appSpecs, ...extraSpecs.filter((s) => !seen.has(s.name))]
   const settings = deps.settings(params)
   const ownVar = params.compactAt === undefined && deps.where.env[AGY_COMPACT_ENV] !== undefined
   const compactAt = ownVar ? undefined : agyStartLimit(params.compactAt, at.window || deps.windows.of(settings.model))

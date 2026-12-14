@@ -2,9 +2,9 @@
 export type Flavor = 'prime' | 'shanflow' | 'dev'
 
 const PRODUCT_NAME: Record<Flavor, string> = {
-  prime: 'ShanFlow Prime',
-  shanflow: 'ShanFlow',
-  dev: 'ShanFlow Dev'
+  prime: 'Vexis Prime',
+  shanflow: 'Vexis',
+  dev: 'Vexis Dev'
 }
 
 const SHARED_USER_DATA_DIR = 'ShanFlow'

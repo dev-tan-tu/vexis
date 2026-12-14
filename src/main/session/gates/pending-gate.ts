@@ -95,6 +95,12 @@ export class PendingGate<T, M = undefined> {
     return open
   }
 
+  public allOpen(): Array<{ sessionId: string; requestId: string; meta: M }> {
+    const open: Array<{ sessionId: string; requestId: string; meta: M }> = []
+    for (const [id, p] of this.pending) open.push({ sessionId: p.sessionId, requestId: id, meta: p.meta })
+    return open
+  }
+
   public takeAll(sessionId: string): Array<{ requestId: string; entry: PendingEntry<T, M> }> {
     const taken: Array<{ requestId: string; entry: PendingEntry<T, M> }> = []
     for (const [id, p] of this.pending) {

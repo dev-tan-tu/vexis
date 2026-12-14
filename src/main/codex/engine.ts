@@ -1,11 +1,14 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
+import { codexAgentSessionId } from '@shared/codex'
 import type { AsideQuestion, AutoDenialApproval, EngineAuth, EngineLimits, EngineLimitWindow } from '@shared/protocol'
 import type { EngineRecheck, PlanUsageSample, SupportedModel } from '@shared/protocol'
+import type { CarryText } from '../transcript'
 import { logger } from '../platform/logger'
 import type {
   AgentRun,
   AsideAnswer,
   AsideStream,
+  CarriedConversation,
   CodexAsideSource,
   CodexEnginePort,
   CrossAgentOutcome,
@@ -214,6 +217,21 @@ export class CodexEngine implements CodexEnginePort, CodexThreadsAccess {
 
   public async rpc(): Promise<RpcConnection> {
     return (await this.server()).rpc
+  }
+
+  public async seedCarry(frame: CarryText, cwd: string): Promise<CarriedConversation> {
+    const rpc = await this.rpc()
+    const { thread } = await rpc.request('thread/start', {
+      cwd,
+      ephemeral: false,
+      developerInstructions: frame.text
+    })
+    return {
+      agentSessionId: codexAgentSessionId(thread.id),
+      turns: frame.turns,
+      summary: false,
+      omitted: frame.omitted
+    }
   }
 
   public runningVersion(): string | undefined {

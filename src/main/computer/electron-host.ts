@@ -8,7 +8,7 @@ const OWN_IDS = ['com.loimai.shanflow', 'com.loimai.claudecoffee.prime']
 
 export function electronComputerHost(): ComputerHost {
   const ids = new Set([...OWN_IDS, basename(process.execPath)].map((s) => s.toLowerCase()))
-  const names = new Set([app.getName(), 'ShanFlow', 'ShanFlow Prime'].map((s) => s.toLowerCase()))
+  const names = new Set([app.getName(), 'Vexis', 'Vexis Prime', 'ShanFlow', 'ShanFlow Prime'].map((s) => s.toLowerCase()))
   let protecting = false
   app.on('browser-window-created', (_e, win) => {
     if (protecting) win.setContentProtection(true)

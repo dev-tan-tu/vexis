@@ -78,6 +78,7 @@ export function EngineRows() {
   const claudeSetUp = useStore(claudeNeedsSetUp)
   const codex = useStore((s) => s.engineAuth.codex)
   const agy = useStore((s) => s.engineAuth.antigravity)
+  const muse = useStore((s) => s.engineAuth.muse)
   const openSignIn = useStore((s) => s.openSignIn)
   const openSettings = useStore((s) => s.openSettings)
   const t = useT()
@@ -91,8 +92,9 @@ export function EngineRows() {
           row={claudeSetUp ? notInstalled(() => openSignIn('first-run')) : claudeOut ? signedOut(() => openSignIn('first-run')) : {}}
         />
         {agy && <EngineRow engine="antigravity" row={agyRow(agy, () => openSignIn('first-run', { engine: 'antigravity' }))} />}
+        {muse && <EngineRow engine="muse" row={agyRow(muse, () => openSettings('muse'))} />}
       </div>
-      <div className="fr-either">{t(agy ? 'chrome.firstRun.anyOne' : 'chrome.firstRun.eitherOne')}</div>
+      <div className="fr-either">{t(agy || muse ? 'chrome.firstRun.anyOne' : 'chrome.firstRun.eitherOne')}</div>
     </>
   )
 }

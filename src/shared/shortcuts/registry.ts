@@ -151,7 +151,7 @@ export const SHORTCUTS: readonly ShortcutDef[] = [
   { id: 'fullScreen', label: 'Enter Full Screen', group: 'window', mac: [{ ...A, ctrl: true, key: 'f' }], win: [{ key: 'F11' }], menu: { name: 'view', accessKey: 'L' } },
   { id: 'appMenu', label: 'Open the App Menu', group: 'window', mac: [], win: [{ key: 'F10' }], router: true, forcedFromPage: true, synonyms: ['menu bar'] },
   { id: 'devTools', label: 'Developer Tools (Dev Builds)', group: 'window', mac: [{ ...A, alt: true, key: 'i' }], win: [{ key: 'F12' }], unlisted: true },
-  { id: 'hide', label: 'Hide ShanFlow', group: 'window', mac: [{ ...A, key: 'h' }], win: [] },
+  { id: 'hide', label: 'Hide Vexis', group: 'window', mac: [{ ...A, key: 'h' }], win: [] },
   { id: 'hideOthers', label: 'Hide Others', group: 'window', mac: [{ ...A, alt: true, key: 'h' }], win: [] }
 ]
 

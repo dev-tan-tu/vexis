@@ -1,0 +1,391 @@
+/* Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0. */
+/*
+ * Antigravity UI visual theme for ShanFlow dark mode.
+ * Color palette and surface hierarchy measured from live Antigravity desktop UI:
+ *   Canvas:    #050507
+ *   Sidebar:   #131317
+ *   Titlebar:  #121216
+ *   Composer:  #15151a
+ *   Bubble:    #111115 / #141418
+ * Scoped to `html:not([data-theme='light'])` so Light ("Drafting paper") stays intact.
+ */
+
+html:not([data-theme='light']) {
+  /* Core Antigravity neutral obsidian & graphite surfaces */
+  --bg: #050507;
+  --surface: #050507;
+  --sidebar: #131317;
+  --sidebar-hover: rgba(255, 255, 255, 0.055);
+  --sidebar-sel: #232329;
+  --panel: #121216;
+  --card: #15151a;
+  --card-2: #1c1c22;
+  --composer-fill: #15151a;
+  --quote-fill: #121217;
+
+  /* Neutral translucent hairlines */
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --ctl-border: rgba(255, 255, 255, 0.1);
+  --field-border: rgba(255, 255, 255, 0.14);
+  --surface-hover: rgba(255, 255, 255, 0.055);
+  --surface-selected: #232329;
+  --sel-ring: rgba(255, 255, 255, 0.18);
+  --ctl-fill: rgba(255, 255, 255, 0.06);
+  --ctl-fill-hover: rgba(255, 255, 255, 0.11);
+  --tray: rgba(255, 255, 255, 0.035);
+  --tray-hover: rgba(255, 255, 255, 0.065);
+
+  /* High-contrast crisp neutral typography */
+  --text: #e4e4e7;
+  --text-strong: #fafafa;
+  --text-2-base: #9a9aa4;
+  --text-3-base: #6c6c76;
+
+  /* Antigravity action blue & semantic accents */
+  --accent: #3b82f6;
+  --accent-hover: #60a5fa;
+  --accent-soft: rgba(59, 130, 246, 0.15);
+  --accent-contrast: #ffffff;
+  --accent-signal: #3b82f6;
+  --accent-ink: #60a5fa;
+  --accent-ink-hover: #93c5fd;
+  --focus: #3b82f6;
+  --run: #60a5fa;
+  --selection: rgba(59, 130, 246, 0.32);
+  --switch-off: rgba(255, 255, 255, 0.18);
+  --switch-on: #3b82f6;
+
+  /* Status colors */
+  --ok: #34d399;
+  --ok-soft: rgba(52, 211, 153, 0.14);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.14);
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.15);
+  --danger-ink: #f87171;
+  --msg: #60a5fa;
+  --msg-soft: rgba(59, 130, 246, 0.14);
+  --agent: #a78bfa;
+  --agent-soft: rgba(167, 139, 250, 0.14);
+
+  /* Code & terminal */
+  --code-bg: #0d0d11;
+  --code-veil: rgba(255, 255, 255, 0.08);
+  --term-bg: #070709;
+  --term-accent: #60a5fa;
+
+  /* Deep floating shadows */
+  --shadow-1: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --shadow-2: 0 10px 28px rgba(0, 0, 0, 0.58), 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-3: 0 28px 72px rgba(0, 0, 0, 0.78), 0 8px 24px rgba(0, 0, 0, 0.5);
+  --scrim: rgba(0, 0, 0, 0.68);
+  --scrim-soft: rgba(0, 0, 0, 0.42);
+}
+
+/* Titlebar: seamless Antigravity graphite chrome */
+html:not([data-theme='light']) .titlebar {
+  background: #121216;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+html:not([data-theme='light']) .tb-title {
+  color: #e4e4e7;
+  font-weight: 500;
+}
+
+html:not([data-theme='light']) .tb-title .repo {
+  color: #8e8e98;
+}
+
+html:not([data-theme='light']) .tb-update {
+  background: #3b82f6;
+  border-color: transparent;
+  border-radius: 999px;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+html:not([data-theme='light']) .tb-update:hover {
+  background: #60a5fa;
+  border-color: transparent;
+}
+
+/* Sidebar: Antigravity graphite rail + card-style New Session CTA */
+html:not([data-theme='light']) .sidebar {
+  background: #131317;
+  border-right: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+html:not([data-theme='light']) .sidebar .nav > button:first-child {
+  background: #1b1b21;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  color: #f4f4f5;
+  font-weight: 500;
+  padding: 8px 11px;
+  margin-bottom: 5px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+html:not([data-theme='light']) .sidebar .nav > button:first-child:hover:not(:disabled) {
+  background: #23232b;
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+html:not([data-theme='light']) .sidebar .nav a,
+html:not([data-theme='light']) .sidebar .nav button:not(:first-child) {
+  color: #a1a1aa;
+  border-radius: 8px;
+}
+
+html:not([data-theme='light']) .sidebar .nav a:hover,
+html:not([data-theme='light']) .sidebar .nav button:not(:first-child):hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.055);
+  color: #f4f4f5;
+}
+
+html:not([data-theme='light']) .sidebar .nav a.active {
+  background: #232329;
+  color: #fafafa;
+}
+
+html:not([data-theme='light']) .sb-label {
+  color: #71717a;
+  font-size: 12px;
+  letter-spacing: 0.01em;
+}
+
+html:not([data-theme='light']) .s-item {
+  border-radius: 8px;
+}
+
+html:not([data-theme='light']) .s-item.active {
+  background: #232329;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+html:not([data-theme='light']) .s-item.active .s-title {
+  color: #fafafa;
+  font-weight: 500;
+}
+
+/* Antigravity floating composer dock with luminous top edge */
+html:not([data-theme='light']) .cbox {
+  background: linear-gradient(180deg, #191920 0%, #131318 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 18px;
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(255, 255, 255, 0.03),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+html:not([data-theme='light']) .cbox:focus-within {
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow:
+    0 18px 46px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+html:not([data-theme='light']) .cbar .pill {
+  color: #a1a1aa;
+  border-radius: 999px;
+}
+
+html:not([data-theme='light']) .cbar .pill:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #fafafa;
+}
+
+/* High-contrast Antigravity circular Send (white) & Stop (red) buttons */
+html:not([data-theme='light']) .action-btn {
+  background: #f4f4f5;
+  color: #09090b;
+}
+
+html:not([data-theme='light']) .action-btn svg {
+  stroke: #09090b;
+}
+
+html:not([data-theme='light']) .action-btn:hover {
+  background: #ffffff;
+}
+
+html:not([data-theme='light']) .action-btn:disabled {
+  background: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.4);
+  opacity: 1;
+}
+
+html:not([data-theme='light']) .action-btn:disabled svg {
+  stroke: rgba(255, 255, 255, 0.45);
+}
+
+html:not([data-theme='light']) .action-btn.stopping {
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+}
+
+html:not([data-theme='light']) .action-btn.stopping:hover {
+  background: rgba(239, 68, 68, 0.26);
+}
+
+html:not([data-theme='light']) .action-btn.stopping svg {
+  fill: #ef4444;
+}
+
+html:not([data-theme='light']) .action-btn.stopping .esc {
+  color: #f87171;
+}
+
+/* User prompt capsule bubble */
+html:not([data-theme='light']) .user-bubble {
+  background: #141418;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 18px;
+  padding: 9px 16px;
+  color: #f4f4f5;
+}
+
+/* Inline code pills & fenced code blocks */
+html:not([data-theme='light']) .assist code.inl,
+html:not([data-theme='light']) .assist :not(pre) > code,
+html:not([data-theme='light']) .user-bubble.md :not(pre) > code,
+html:not([data-theme='light']) .user-bubble.md > code {
+  background: #1a1a21;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #c7d7fe;
+  border-radius: 5px;
+  padding: 1px 6px;
+}
+
+html:not([data-theme='light']) .assist pre {
+  background: #0d0d11;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+}
+
+/* Workband thinking animation dots: cool Antigravity blue */
+html:not([data-theme='light']) .workband,
+html:not([data-theme='light']) .asides-panel {
+  --dot-hot: #93c5fd;
+  --dot-mid: #3b82f6;
+  --dot-rim: #1d4ed8;
+}
+
+/* New Session engine selection tiles */
+html:not([data-theme='light']) .eng-tiles .eng {
+  background: #111115;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+}
+
+html:not([data-theme='light']) .eng-tiles .eng:hover {
+  background: #18181f;
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+html:not([data-theme='light']) .eng-tiles .eng[aria-checked='true'] {
+  background: #1c1c24;
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: #fafafa;
+}
+
+html:not([data-theme='light']) .eng-tiles .eng[aria-checked='true'] .ck {
+  stroke: #fafafa;
+}
+
+/* Modals, Settings & Popovers */
+html:not([data-theme='light']) .modal,
+html:not([data-theme='light']) .settings-modal {
+  background: #121216;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+}
+
+html:not([data-theme='light']) .settings-modal .modal-nav {
+  background: #0e0e12;
+  border-right: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+html:not([data-theme='light']) .settings-modal .nav-row.here {
+  background: #232329;
+  color: #fafafa;
+}
+
+html:not([data-theme='light']) .pill-dropdown,
+html:not([data-theme='light']) .roster,
+html:not([data-theme='light']) .msg-pop,
+html:not([data-theme='light']) .context-panel,
+html:not([data-theme='light']) .search-surface .dd-menu {
+  background: #16161c;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+}
+
+/* Subtle neutral scrollbars */
+html:not([data-theme='light']) ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+}
+
+html:not([data-theme='light']) ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* Antigravity winter snowfall + frosted glass rim on Composer */
+.ag-snow-canvas,
+.ag-snow-frost {
+  display: none;
+  pointer-events: none;
+}
+
+html:not([data-theme='light']) .ag-snow-canvas {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% - 2px);
+  width: 100%;
+  height: 108px;
+  z-index: 3;
+}
+
+html:not([data-theme='light']) .ag-snow-frost {
+  display: block;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  z-index: 0;
+  background:
+    radial-gradient(155px 88px at 100% 24%, rgba(215, 232, 255, 0.11), rgba(180, 210, 245, 0.03) 50%, transparent 74%),
+    radial-gradient(96px 58px at 1% 100%, rgba(215, 232, 255, 0.09), rgba(180, 210, 245, 0.025) 46%, transparent 72%);
+}
+
+html:not([data-theme='light']) .ag-snow-frost-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0.68;
+  mix-blend-mode: screen;
+  -webkit-mask-image:
+    radial-gradient(155px 92px at 99% 26%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.3) 48%, transparent 74%),
+    radial-gradient(92px 58px at 1% 96%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.22) 45%, transparent 72%);
+  mask-image:
+    radial-gradient(155px 92px at 99% 26%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.3) 48%, transparent 74%),
+    radial-gradient(92px 58px at 1% 96%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.22) 45%, transparent 72%);
+}
+
+html:not([data-theme='light']) .cbox > :not(.ag-snow-canvas):not(.ag-snow-frost):not(.char-count) {
+  position: relative;
+  z-index: 1;
+}

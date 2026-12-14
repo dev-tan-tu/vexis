@@ -8,7 +8,7 @@ import { TAB_TITLE } from './options'
 import { useEngineStatus } from './EngineStatus'
 import { TEST_IDS } from '../../testids'
 
-const ENGINE_TAB: Partial<Record<SettingsTab, AgentEngine>> = { claude: 'claude', codex: 'codex', antigravity: 'antigravity' }
+const ENGINE_TAB: Partial<Record<SettingsTab, AgentEngine>> = { claude: 'claude', codex: 'codex', antigravity: 'antigravity', muse: 'muse' }
 
 function NavWarn({ engine }: { engine: AgentEngine }) {
   const t = useT()

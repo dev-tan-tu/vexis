@@ -23,3 +23,4 @@ export function codexSignInKind(message: string, apiKeyLogin: boolean): CodexSig
 
 export const AGY_SIGN_IN_TITLE = 'Antigravity is signed out'
 export const AGY_VERIFY_TITLE = 'Google needs to verify this account'
+export const MUSE_SIGN_IN_TITLE = 'Muse Code is signed out'

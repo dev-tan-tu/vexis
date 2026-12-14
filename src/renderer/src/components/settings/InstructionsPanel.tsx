@@ -30,7 +30,8 @@ const everywhere = (key: InstructionFileKey, file: string): FileRow => ({ key, s
 const FILES: Record<AgentEngine, FileRow[]> = {
   claude: [here('project', 'CLAUDE.md'), everywhere('global', 'CLAUDE.md')],
   codex: [here('codexProject', 'AGENTS.md'), everywhere('codexGlobal', 'AGENTS.md')],
-  antigravity: [here('agyProject', 'GEMINI.md'), here('codexProject', 'AGENTS.md')]
+  antigravity: [here('agyProject', 'GEMINI.md'), here('codexProject', 'AGENTS.md')],
+  muse: [here('codexProject', 'AGENTS.md'), here('project', 'CLAUDE.md')]
 }
 
 export function InstructionsPanel({ project }: { project: Project }) {

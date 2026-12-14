@@ -4,10 +4,25 @@ import type { HandlerContext, HandlersFor } from '../handler-context'
 export function providerHandlers(
   ctx: HandlerContext
 ): HandlersFor<'listProviders' | 'setProviderKey' | 'clearProviderKey' | 'saveProviderSettings'> {
+  const refreshMuseIfMeta = (provider: string) => {
+    if (provider === 'meta') void ctx.museEngine?.binaryChanged?.()
+  }
   return {
     listProviders: () => ctx.providers.status(),
-    setProviderKey: (provider, key: string) => ctx.providers.setKey(provider, key),
-    clearProviderKey: (provider) => ctx.providers.clearKey(provider),
-    saveProviderSettings: (provider, patch) => ctx.providers.saveProviderSettings(provider, patch)
+    setProviderKey: async (provider, key: string) => {
+      const res = await ctx.providers.setKey(provider, key)
+      refreshMuseIfMeta(provider)
+      return res
+    },
+    clearProviderKey: async (provider) => {
+      const res = await ctx.providers.clearKey(provider)
+      refreshMuseIfMeta(provider)
+      return res
+    },
+    saveProviderSettings: async (provider, patch) => {
+      const res = await ctx.providers.saveProviderSettings(provider, patch)
+      refreshMuseIfMeta(provider)
+      return res
+    }
   }
 }

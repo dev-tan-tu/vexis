@@ -13,6 +13,8 @@ import { EnginesListPanel } from './settings/EnginesListPanel'
 import { ClaudePanel } from './settings/ClaudePanel'
 import { CodexPanel } from './settings/CodexPanel'
 import { AntigravityPanel } from './settings/AntigravityPanel'
+import { MusePanel } from './settings/MusePanel'
+import { OrchestrationPanel } from './settings/OrchestrationPanel'
 import { PermissionsPanel } from './settings/PermissionsPanel'
 import { ShortcutsPanel } from './settings/ShortcutsPanel'
 import { AppSkillsPanel } from './settings/AppSkillsPanel'
@@ -201,6 +203,8 @@ export function Settings() {
                 {pane('claude', <ClaudePanel project={project} active={activeTab === 'claude'} />)}
                 {pane('codex', <CodexPanel project={project} active={activeTab === 'codex'} />)}
                 {agyReported && pane('antigravity', <AntigravityPanel active={activeTab === 'antigravity'} />)}
+                {pane('muse', <MusePanel active={activeTab === 'muse'} />)}
+                {pane('orchestration', <OrchestrationPanel active={activeTab === 'orchestration'} />)}
                 {pane('permissions', <PermissionsPanel />)}
                 {pane('skillsapp', <AppSkillsPanel project={project} active={activeTab === 'skillsapp'} />)}
                 {pane('shortcuts', <ShortcutsPanel active={activeTab === 'shortcuts'} />)}

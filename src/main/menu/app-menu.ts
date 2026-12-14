@@ -135,7 +135,7 @@ function updatesItem(s: AppMenuSpec): Item[] {
 
 function appMenu(s: AppMenuSpec): Item {
   return {
-    label: 'ShanFlow',
+    label: 'Vexis',
     submenu: [
       { role: 'about', label: t('main.menu.about') },
       SEP,

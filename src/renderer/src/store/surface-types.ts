@@ -31,6 +31,8 @@ export type SettingsTab =
   | 'claude'
   | 'codex'
   | 'antigravity'
+  | 'muse'
+  | 'orchestration'
   | 'permissions'
   | 'skillsapp'
   | 'shortcuts'

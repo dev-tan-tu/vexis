@@ -4,8 +4,8 @@ import type { ReleaseChannel } from './app-release'
 export const USAGE_SCHEMA_VERSION = 1
 
 export const USAGE_DIMENSIONS = {
-  engine: ['claude', 'codex', 'antigravity'],
-  family: ['opus', 'sonnet', 'haiku', 'fable', 'gpt', 'gemini', 'other'],
+  engine: ['claude', 'codex', 'antigravity', 'muse'],
+  family: ['opus', 'sonnet', 'haiku', 'fable', 'gpt', 'gemini', 'muse', 'other'],
   effort: ['low', 'medium', 'high', 'xhigh', 'max', 'ultra', 'none'],
   mode: ['default', 'acceptEdits', 'plan', 'auto', 'bypass'],
   failure: ['engine', 'plan-limit', 'network', 'other', 'auth', 'billing', 'overload', 'context', 'refusal', 'model'],
@@ -22,17 +22,18 @@ export const USAGE_DIMENSIONS = {
     'scheduled-tasks',
     'settings',
     'palette',
-    'search'
+    'search',
+    'inbox'
   ],
   placement: ['docked', 'float', 'full', 'window'],
   fork: ['same-engine', 'other-engine', 'compaction'],
-  source: ['terminal', 'codex', 'antigravity'],
+  source: ['terminal', 'codex', 'antigravity', 'muse'],
   attachment: ['image', 'file'],
   extension: ['plugin', 'mcp'],
   plan: ['pro', 'max', 'team', 'enterprise', 'api-key', 'unknown'],
   need: ['set-up', 'sign-in'],
   entry: ['first-run', 'new-session', 'settings', 'thread', 'sidebar'],
-  way: ['claude-code', 'console', 'codex-download', 'chatgpt', 'device-code', 'api-key', 'agy-sign-in'],
+  way: ['claude-code', 'console', 'codex-download', 'chatgpt', 'device-code', 'api-key', 'agy-sign-in', 'muse-sign-in'],
   result: ['ok', 'failed', 'cancelled', 'install-failed'],
   why: ['no-plan', 'network', 'timeout', 'exchange', 'on-hold', 'managed', 'other'],
   via: ['playground', 'picker', 'drop'],

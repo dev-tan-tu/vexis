@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
 import { createHash } from 'node:crypto'
+import { ANTIGRAVITY_CODEC, type AcpCodec } from '../../acp/codec'
 import { logger } from '../../platform/logger'
 import type { ProcessTable } from '../../platform/process-table'
 import type { HistoryCache } from '../history-cache'
@@ -26,6 +27,7 @@ export interface AcpSessionsDeps {
   table: ProcessTable
   clientInfo: InitializeParams['clientInfo']
   profile: AgyProfile
+  codec?: AcpCodec | undefined
   record: AcpRecordStore
   cache: Pick<HistoryCache, 'closed'>
   observe?: ((sessionId: string, update: SessionUpdate) => void) | undefined
@@ -42,9 +44,10 @@ export interface AcpSessionsDeps {
 export const fingerprintOf = (req: Pick<OpenRequest, 'cwd' | 'dirs' | 'specs' | 'compactAt' | 'compactDefault' | 'guidance'>): string =>
   createHash('sha256').update(JSON.stringify([req.cwd, req.dirs, req.specs, req.compactDefault ? 0 : (req.compactAt ?? 0), req.guidance ?? ''])).digest('hex')
 
-export function sessionEnv(base: NodeJS.ProcessEnv, req: Pick<OpenRequest, 'compactAt'>): NodeJS.ProcessEnv {
+export function sessionEnv(base: NodeJS.ProcessEnv, req: Pick<OpenRequest, 'compactAt' | 'cwd'>): NodeJS.ProcessEnv {
   const env = acpEnv(base)
   if (req.compactAt) env[AGY_COMPACT_ENV] = String(req.compactAt)
+  if (base.SHANFLOW_WORKTREE_SANDBOX === '1' && req.cwd) env.SHANFLOW_SANDBOX_WORKTREE = req.cwd
   return env
 }
 
@@ -178,7 +181,8 @@ export class AcpSessions {
   }
 
   private async spawn(sessionId: string, req: OpenRequest, argvDirs: string[]): Promise<AcpProcess> {
-    const argv = [...AGY_ACP_ARGV, ...argvDirs.flatMap((d) => ['--add-dir', d])]
+    const baseArgv = this.deps.codec?.acpArgv ?? AGY_ACP_ARGV
+    const argv = [...baseArgv, ...argvDirs.flatMap((d) => ['--add-dir', d])]
     const { table, clientInfo, ladder } = this.deps
     const proc = await AcpProcess.open(this.deps.spawn, { argv, env: sessionEnv(this.deps.env, req), cwd: req.cwd }, { table, clientInfo, label: sessionId.slice(0, 8), ...(ladder ? { ladder } : {}) })
     proc.conn.onUpdate((_, update) => this.deps.observe?.(sessionId, update))

@@ -31,6 +31,7 @@ import { NearLimitLedgerStore } from './near-limit-ledger'
 import { GuidedCodexThreadsStore } from './guided-codex-threads'
 import type { NearLimitWarned } from '../ports/near-limit-ledger'
 import { atomicWriteSync, loadJsonFileSync } from '../platform/atomic-write'
+import { tryOpenSqlitePersistence, type FtsIndex } from './sqlite-store'
 
 export type { PermissionPolicy } from './policies'
 export type { PersistedWorktree } from './worktrees-meta'
@@ -140,8 +141,18 @@ export interface Stores {
   guidedCodexThreads: GuidedCodexThreadsStore
 }
 
+let sharedFts: FtsIndex | null = null
+
+export function getSharedFtsIndex(): FtsIndex | null {
+  return sharedFts
+}
+
 export function createStores(): Stores {
-  const persist = new JsonFileStore()
+  const dir = app.getPath('userData')
+  if (!existsSync(dir)) mkdirSync(dir, { recursive: true })
+  const sqlite = tryOpenSqlitePersistence(join(dir, 'shanflow.sqlite'), EMPTY, join(dir, 'app.json'))
+  sharedFts = sqlite
+  const persist: Persistence = sqlite ?? new JsonFileStore()
   const settings = new SettingsStore(persist)
   return {
     settings,

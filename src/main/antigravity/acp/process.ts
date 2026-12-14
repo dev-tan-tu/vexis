@@ -66,7 +66,13 @@ export const spawnAgy =
   (binary: string): SpawnAgy =>
   (argv, env, cwd) => {
     const listeners: Array<(chunk: string) => void> = []
-    const group = spawnProcessGroup(binary, argv, { cwd, env, onStderr: (chunk) => listeners.forEach((l) => l(chunk)) })
+    const sandboxWorktree = env.SHANFLOW_SANDBOX_WORKTREE || undefined
+    const group = spawnProcessGroup(binary, argv, {
+      cwd,
+      env,
+      sandboxWorktree,
+      onStderr: (chunk) => listeners.forEach((l) => l(chunk))
+    })
     const { child } = group
     const exited = new Promise<number | null>((resolve) => {
       child.once('exit', (code) => resolve(code))

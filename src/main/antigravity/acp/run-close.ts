@@ -2,7 +2,7 @@
 import type { StartTurnParams } from '../../ports'
 import type { AgyTurnEnd } from '../errors'
 import { terminalEvents, turnRecord, type TerminalCtx } from '../turn-outcomes'
-import { AGY_DEFAULT_MODEL, agyModelId, isAgyVerifyReply } from '@shared/antigravity'
+import { ANTIGRAVITY_CODEC } from '../../acp/codec'
 import type { AgentEvent, ModelId } from '@shared/protocol'
 import { agyFireAt, type AcpCompaction } from './compact'
 import type { AcpNormalizer } from './normalize'
@@ -12,7 +12,7 @@ import type { PromptResult } from './wire/types'
 
 export interface CloseFacts {
   params: StartTurnParams
-  deps: Pick<AcpRunDeps, 'spent' | 'profile' | 'records' | 'signedOut' | 'sessions'>
+  deps: Pick<AcpRunDeps, 'spent' | 'profile' | 'records' | 'signedOut' | 'sessions' | 'codec'>
   turnId: string
   anchor: string
   cid: string
@@ -37,7 +37,8 @@ export function recordTurn(f: CloseFacts, end: AgyTurnEnd, ctx = terminalCtx(f, 
 }
 
 function applyEffect(f: CloseFacts, end: Extract<AgyTurnEnd, { copy: unknown }>): void {
-  if (end.copy.failure === 'auth' && !isAgyVerifyReply(end.copy.message)) f.deps.signedOut()
+  const codec = f.deps.codec ?? ANTIGRAVITY_CODEC
+  if (end.copy.failure === 'auth' && !codec.isVerifyReply?.(end.copy.message)) f.deps.signedOut()
   if (end.copy.effect?.reopen) void f.deps.sessions.drop(f.params.sessionId, 'lost')
   if (f.startedAt === undefined) f.params.onStartFailed?.()
 }
@@ -60,7 +61,8 @@ function terminalCtx(f: CloseFacts, usage: TerminalCtx['usage']): TerminalCtx {
 }
 
 function ranModel({ params, deps }: CloseFacts): ModelId {
-  if (params.model !== AGY_DEFAULT_MODEL) return params.model
+  const codec = deps.codec ?? ANTIGRAVITY_CODEC
+  if (params.model !== codec.defaultModel) return params.model
   const ran = deps.sessions.current(params.sessionId)?.modes.configOptions.find((o) => o.category === 'model')?.currentValue
-  return ran ? agyModelId(ran) : params.model
+  return ran ? codec.modelId(ran) : params.model
 }

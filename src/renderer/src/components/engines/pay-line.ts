@@ -27,6 +27,8 @@ export function planShort(auth: EngineAuth | undefined): string | undefined {
       return getT()('chrome.pay.codexConfig')
     case 'google':
       return auth.plan ?? 'Google'
+    case 'meta':
+      return auth.plan ?? 'Meta'
     case undefined:
       return undefined
   }
@@ -51,6 +53,8 @@ export function payLong(auth: EngineAuth | undefined): string | undefined {
       return getT()('chrome.pay.provider')
     case 'google':
       return auth.plan ? getT()('chrome.pay.googlePlan', { plan: auth.plan }) : getT()('chrome.pay.google')
+    case 'meta':
+      return auth.plan ? getT()('chrome.pay.metaPlan', { plan: auth.plan }) : getT()('chrome.pay.meta')
     case undefined:
       return undefined
   }

@@ -47,6 +47,16 @@ import type { ScheduleService } from '../schedule/schedule-service'
 import type { ToolWindowRegistry } from '../windows/tool-windows'
 import type { ProviderManager } from '../provider/manager'
 import type { LocaleService } from '../i18n/locale-service'
+import type { EnginePackStore } from '../acp/engine-packs'
+import type { EngineRegistry } from '../engine/registry'
+import type { ActionInbox } from '../session/action-inbox'
+import type { PipelineRunner } from '../session/pipeline-runner'
+import type { VerificationGate } from '../session/verification-gate'
+import type { CheckpointStore } from '../session/checkpoint-store'
+import type { ExecutionTargetStore } from '../platform/remote-exec'
+import type { LivePreviewRegistry } from '../browser/live-preview'
+import type { WebCompanionServer } from '../platform/web-companion'
+import type { ExternalEngine } from '@shared/protocol'
 
 export interface ScheduleIpc
   extends Pick<ScheduleService, 'list' | 'save' | 'delete' | 'setEnabled' | 'runNow' | 'removeForProjects'> {
@@ -84,6 +94,17 @@ export interface HandlerContext {
   nearLimit: NearLimitMonitor
   codexEngine: CodexEnginePort
   antigravityEngine?: ExternalEnginePort | undefined
+  museEngine?: ExternalEnginePort | undefined
+  externalEngines?: Partial<Record<ExternalEngine, ExternalEnginePort>> | undefined
+  engineRegistry: EngineRegistry
+  enginePacks: EnginePackStore
+  actionInbox: ActionInbox
+  verificationGate: VerificationGate
+  pipelines: PipelineRunner
+  checkpoints: CheckpointStore
+  executionTargets: ExecutionTargetStore
+  livePreviews: LivePreviewRegistry
+  webCompanion: WebCompanionServer
   browser: BrowserPort
   computer?: ComputerDesktop | undefined
   toolWindows: ToolWindowRegistry

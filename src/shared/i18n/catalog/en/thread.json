@@ -64,7 +64,7 @@
   "computer.perm.screenFor": "Lets it see the screen",
   "computer.perm.on": "On",
   "computer.paneTip": "Opens System Settings › Privacy & Security › {pane}",
-  "computer.reopenLine": "After you turn it on, quit and reopen ShanFlow.",
+  "computer.reopenLine": "After you turn it on, quit and reopen Vexis.",
   "computer.openSettings": "Open settings",
   "computer.label": "Computer use",
   "computer.title.apps": "Allow {apps} for this session",
@@ -74,7 +74,7 @@
   "computer.button.tryAgain": "Try again",
   "computer.button.tryAgainTip": "Check again",
   "computer.button.reopen": "Quit and reopen",
-  "computer.button.reopenTip": "ShanFlow reopens with Screen Recording on",
+  "computer.button.reopenTip": "Vexis reopens with Screen Recording on",
   "computer.button.turnOn": "Turn on",
   "computer.button.notNow": "Not now",
   "computer.button.turnOff": "Turn off",
@@ -734,5 +734,10 @@
   "aside.emptyTitle": "No side chats yet",
   "aside.emptyBody": "Ask about this session. It never sees what you ask here.",
   "aside.all": "All side chats",
-  "approval.access.label": "{label}:"
+  "approval.access.label": "{label}:",
+  "carried.leftOut.muse": "thinking · long tool output shortened",
+  "rewind.reason.muse": "Muse doesn’t expose Claude file checkpoints, so files can’t be restored automatically.",
+  "fail.modelGone.muse": "This model isn’t available with your Meta account",
+  "fail.ended.muse": "Muse stopped before it replied",
+  "signIn.museTip": "Sign in to Muse Code"
 }

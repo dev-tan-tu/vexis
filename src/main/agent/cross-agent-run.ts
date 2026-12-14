@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
+import { isAbsolute, relative, resolve } from 'node:path'
 import { query, type HookCallback, type SDKMessage } from '@anthropic-ai/claude-agent-sdk'
 import type { CrossAgentOutcome, CrossAgentRunner, CrossAgentSink, CrossAgentSpec } from '../ports/cross-agent'
 import { parseSubAgentRuns } from '../history/subagent-transcripts'
@@ -11,8 +12,41 @@ import { SDK_EFFORT } from './turn/options'
 const log = logger('agent/cross-agent')
 
 const READ_TOOLS = ['Read', 'Glob', 'Grep']
+const WORKTREE_WRITE_TOOLS = ['Read', 'Glob', 'Grep', 'Edit', 'Write', 'MultiEdit', 'Bash']
 
 export const READ_ONLY_REFUSAL = "This background agent only reads: it can't change files, and nobody is here to approve anything."
+export const WORKTREE_OUTSIDE_REFUSAL = 'This background worker may only write inside its assigned git worktree.'
+
+function isWithinRoot(root: string, target: string): boolean {
+  const absRoot = resolve(root)
+  const absTarget = resolve(absRoot, target)
+  const rel = relative(absRoot, absTarget)
+  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel))
+}
+
+function makeWorktreeGuard(worktreeRoot: string, allowedCommands?: readonly string[]): HookCallback {
+  return async (input) => {
+    if (!('tool_name' in input)) return {}
+    const name = input.tool_name
+    if (READ_TOOLS.includes(name)) return {}
+    if (name === 'Edit' || name === 'Write' || name === 'MultiEdit') {
+      const toolInput = ('tool_input' in input && input.tool_input && typeof input.tool_input === 'object'
+        ? input.tool_input
+        : {}) as Record<string, unknown>
+      const filePath = typeof toolInput.file_path === 'string' ? toolInput.file_path : typeof toolInput.path === 'string' ? toolInput.path : ''
+      if (filePath && isWithinRoot(worktreeRoot, filePath)) return {}
+      return { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: WORKTREE_OUTSIDE_REFUSAL } }
+    }
+    if (name === 'Bash' && allowedCommands?.length) {
+      const toolInput = ('tool_input' in input && input.tool_input && typeof input.tool_input === 'object'
+        ? input.tool_input
+        : {}) as Record<string, unknown>
+      const cmd = typeof toolInput.command === 'string' ? toolInput.command.trim() : ''
+      if (cmd && allowedCommands.some((prefix) => cmd === prefix || cmd.startsWith(`${prefix} `))) return {}
+    }
+    return { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: WORKTREE_OUTSIDE_REFUSAL } }
+  }
+}
 
 const onlyReads: HookCallback = async (input) =>
   'tool_name' in input && READ_TOOLS.includes(input.tool_name)
@@ -102,6 +136,8 @@ export async function runClaudeCrossAgent(spec: CrossAgentSpec, sink: CrossAgent
   let stderr = ''
   try {
     await loginShellEnvReady()
+    const worktreeWrite = spec.mode === 'worktree-write'
+    const guardHook = worktreeWrite ? makeWorktreeGuard(spec.cwd, spec.allowedCommands) : onlyReads
     const handle = query({
       prompt: spec.prompt,
       options: {
@@ -112,10 +148,25 @@ export async function runClaudeCrossAgent(spec: CrossAgentSpec, sink: CrossAgent
         settingSources: ['user', 'project', 'local'],
         strictMcpConfig: true,
         mcpServers: {},
-        tools: READ_TOOLS,
-        permissionMode: 'default',
-        canUseTool: async () => ({ behavior: 'deny', message: READ_ONLY_REFUSAL }),
-        hooks: { PreToolUse: [{ hooks: [onlyReads] }] },
+        tools: worktreeWrite ? WORKTREE_WRITE_TOOLS : READ_TOOLS,
+        permissionMode: worktreeWrite ? 'acceptEdits' : 'default',
+        canUseTool: async (toolName, toolInput) => {
+          if (!worktreeWrite) return { behavior: 'deny', message: READ_ONLY_REFUSAL }
+          if (READ_TOOLS.includes(toolName)) return { behavior: 'allow', updatedInput: toolInput }
+          const rec = toolInput as Record<string, unknown>
+          if (toolName === 'Edit' || toolName === 'Write' || toolName === 'MultiEdit') {
+            const p = typeof rec.file_path === 'string' ? rec.file_path : typeof rec.path === 'string' ? rec.path : ''
+            if (p && isWithinRoot(spec.cwd, p)) return { behavior: 'allow', updatedInput: toolInput }
+          }
+          if (toolName === 'Bash' && spec.allowedCommands?.length) {
+            const cmd = typeof rec.command === 'string' ? rec.command.trim() : ''
+            if (cmd && spec.allowedCommands.some((prefix) => cmd === prefix || cmd.startsWith(`${prefix} `))) {
+              return { behavior: 'allow', updatedInput: toolInput }
+            }
+          }
+          return { behavior: 'deny', message: WORKTREE_OUTSIDE_REFUSAL }
+        },
+        hooks: { PreToolUse: [{ hooks: [guardHook] }] },
         thinking: { type: 'adaptive', display: 'summarized' },
         effort: SDK_EFFORT[spec.effort],
         abortController: abort,

@@ -36,6 +36,7 @@ import { scheduleHandlers } from './schedules'
 import { menuHandlers } from './menu'
 import { toolWindowHandlers } from './tool-windows'
 import { tasksWindowHandlers } from './tasks-window'
+import { orchestrationHandlers } from './orchestration'
 
 export {
   lifecycleHandlers,
@@ -73,7 +74,8 @@ export {
   scheduleHandlers,
   menuHandlers,
   toolWindowHandlers,
-  tasksWindowHandlers
+  tasksWindowHandlers,
+  orchestrationHandlers
 }
 
 export const HANDLER_FACTORIES: ((ctx: HandlerContext) => Partial<HandlerMap>)[] = [
@@ -112,7 +114,8 @@ export const HANDLER_FACTORIES: ((ctx: HandlerContext) => Partial<HandlerMap>)[]
   scheduleHandlers,
   menuHandlers,
   toolWindowHandlers,
-  tasksWindowHandlers
+  tasksWindowHandlers,
+  orchestrationHandlers
 ]
 
 export function allHandlers(ctx: HandlerContext): HandlerMap {
@@ -152,6 +155,7 @@ export function allHandlers(ctx: HandlerContext): HandlerMap {
     ...scheduleHandlers(ctx),
     ...menuHandlers(),
     ...toolWindowHandlers(ctx),
-    ...tasksWindowHandlers(ctx)
+    ...tasksWindowHandlers(ctx),
+    ...orchestrationHandlers(ctx)
   }
 }

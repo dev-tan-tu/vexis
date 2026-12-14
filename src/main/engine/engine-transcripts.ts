@@ -38,7 +38,7 @@ export class EngineTranscripts implements TranscriptStore {
   public constructor(
     private readonly claude: TranscriptStore,
     private readonly codex: ExternalTranscripts,
-    more: { antigravity?: ExternalTranscripts } = {}
+    more: Partial<Record<ExternalEngine, ExternalTranscripts>> = {}
   ) {
     this.stores = { codex, ...more }
   }

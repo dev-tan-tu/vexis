@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
+import type { BridgeFn, OrchestrationApi } from '@shared/protocol'
+import { command } from './command'
+
+export const orchestrationCommands: { [K in keyof OrchestrationApi]: BridgeFn<K> } = {
+  getActionInbox: command('getActionInbox'),
+  getVerificationStatus: command('getVerificationStatus'),
+  runVerificationGate: command('runVerificationGate'),
+  listEnginePacks: command('listEnginePacks'),
+  saveEnginePack: command('saveEnginePack'),
+  deleteEnginePack: command('deleteEnginePack'),
+  listPipelinePresets: command('listPipelinePresets'),
+  listPipelineRuns: command('listPipelineRuns'),
+  startPipeline: command('startPipeline'),
+  cancelPipeline: command('cancelPipeline'),
+  getProcessTelemetry: command('getProcessTelemetry'),
+  killSessionProcessTree: command('killSessionProcessTree'),
+  getSandboxAvailability: command('getSandboxAvailability'),
+  listCheckpoints: command('listCheckpoints'),
+  captureCheckpoint: command('captureCheckpoint'),
+  diffCheckpoint: command('diffCheckpoint'),
+  restoreCheckpoint: command('restoreCheckpoint'),
+  listExecutionTargets: command('listExecutionTargets'),
+  saveExecutionTarget: command('saveExecutionTarget'),
+  deleteExecutionTarget: command('deleteExecutionTarget'),
+  probeExecutionTarget: command('probeExecutionTarget'),
+  runOnExecutionTarget: command('runOnExecutionTarget'),
+  listLivePreviews: command('listLivePreviews'),
+  ingestPreviewOutput: command('ingestPreviewOutput'),
+  getVisualPickerScript: command('getVisualPickerScript'),
+  formatPickedElement: command('formatPickedElement'),
+  getWebCompanionStatus: command('getWebCompanionStatus'),
+  startWebCompanion: command('startWebCompanion'),
+  stopWebCompanion: command('stopWebCompanion'),
+  inspectProjectRules: command('inspectProjectRules'),
+  syncProjectRules: command('syncProjectRules'),
+  getEngineCostDashboard: command('getEngineCostDashboard'),
+  checkLiveQuotas: command('checkLiveQuotas'),
+  resetMusePoolCooldowns: command('resetMusePoolCooldowns')
+}

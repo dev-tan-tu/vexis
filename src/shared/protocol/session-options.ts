@@ -25,9 +25,12 @@ export interface SessionOptions {
   codexThinking?: ThinkingMode | undefined
   antigravityModel?: ModelId | undefined
   antigravityThinking?: ThinkingMode | undefined
+  museModel?: ModelId | undefined
+  museThinking?: ThinkingMode | undefined
   compactAt?: number | undefined
   codexCompactAt?: number | undefined
   antigravityCompactAt?: number | undefined
+  museCompactAt?: number | undefined
   outputStyle?: string | undefined
   fastMode?: boolean | undefined
 }

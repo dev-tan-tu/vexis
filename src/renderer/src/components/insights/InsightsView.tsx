@@ -6,6 +6,7 @@ import { EngineSeg, EngineFootnote, useEngineFilter } from './EngineSeg'
 import { InsightsHead } from './InsightsHead'
 import { LoadingSkeleton, EarlyPanel } from './InsightsStates'
 import { PlanSection } from './PlanSection'
+import { LiveQuotaStrip } from './LiveQuotaStrip'
 import { WinDivider } from './WinDivider'
 import { WinStrip } from './WinStrip'
 import { TrendCard } from './TrendCard'
@@ -49,6 +50,7 @@ export function InsightsView(): React.JSX.Element {
         />
 
         <PlanSection engine={engine} mixed={mixed} planCard={stats?.caps.planCard !== false} onPick={pickEngine} />
+        <LiveQuotaStrip />
 
         {!stats ? (
           loading ? (

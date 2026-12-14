@@ -3,7 +3,7 @@ import { randomUUID } from 'crypto'
 import { ENGINE_NAME, engineModelId, modelEngine, sessionEngine } from '@shared/engines'
 import { UNAVAILABLE_WHY } from '@shared/nesting'
 import { engineDefaults } from '@shared/options'
-import { sessionRoot } from '@shared/protocol'
+import { ownsWorktree, sessionRoot } from '@shared/protocol'
 import type { ActionCard, AgentEngine, AgentEvent, HistoryItem, ModelId, Session, ThinkingMode, WakeTask } from '@shared/protocol'
 import type { CrossAgentOutcome, CrossAgentRunner, CrossAgentSpec, Ports } from '../../ports'
 import { buildTaskNotification } from '../../transcript'
@@ -19,6 +19,8 @@ export interface CrossAgentRequest {
   prompt: string
   model?: string | undefined
   effort?: ThinkingMode | undefined
+  mode?: 'read-only' | 'worktree-write' | undefined
+  allowedCommands?: readonly string[] | undefined
 }
 
 export interface CrossAgentHost {
@@ -69,6 +71,9 @@ export class CrossAgents {
     if (!runner || why) {
       return `Not started: ${ENGINE_NAME[req.engine]} isn't available here (${UNAVAILABLE_WHY[why ?? 'missing']}). Tell the user they can set it up in Settings.`
     }
+    if (req.mode === 'worktree-write' && !ownsWorktree(session)) {
+      return 'Not started: worktree-write mode requires a session running inside its own isolated git worktree.'
+    }
     const spec = this.spec(session, req, cardId ?? `xa-${randomUUID()}`)
     this.efforts.set(spec.taskId, EFFORT_LEVEL[spec.effort])
     this.host.emit({
@@ -86,7 +91,10 @@ export class CrossAgents {
     })
     this.host.emit({ type: 'task.updated', sessionId, taskId: spec.taskId, patch: { isBackgrounded: true } })
     void this.run(spec, req, runner)
-    return `Started "${req.description}" on ${ENGINE_NAME[req.engine]} in the background (task ${spec.taskId}). It reads and searches but can't change files. Its result reaches you as a task notification when it ends, so don't wait for it or poll.`
+    const modeNote = spec.mode === 'worktree-write'
+      ? `It may edit files strictly inside worktree ${spec.cwd}.`
+      : "It reads and searches but can't change files."
+    return `Started "${req.description}" on ${ENGINE_NAME[req.engine]} in the background (task ${spec.taskId}). ${modeNote} Its result reaches you as a task notification when it ends, so don't wait for it or poll.`
   }
 
   public stop(sessionId: string, taskId: string): boolean {
@@ -128,7 +136,9 @@ export class CrossAgents {
       prompt: req.prompt,
       model: modelFor(req.engine, req.model) ?? defaults.model,
       effort: req.effort ?? defaults.thinking,
-      signal: abort.signal
+      signal: abort.signal,
+      ...(req.mode ? { mode: req.mode } : {}),
+      ...(req.allowedCommands?.length ? { allowedCommands: req.allowedCommands } : {})
     }
   }
 

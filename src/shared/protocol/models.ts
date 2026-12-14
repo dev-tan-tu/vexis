@@ -13,17 +13,22 @@ export const AUTO_COMPACT_DEFAULT_WINDOW = AUTO_COMPACT_DEFAULT_AT + AUTO_COMPAC
 
 export const LARGE_CONTEXT_WINDOW = 1_000_000
 
-export const ENGINE_COMPACT_STOPS: Readonly<Record<'codex' | 'antigravity', readonly number[]>> = {
+export const ENGINE_COMPACT_STOPS: Readonly<Record<'codex' | 'antigravity' | 'muse', readonly number[]>> = {
   codex: [100_000, 150_000, 200_000, 250_000, 300_000, 350_000, 400_000, 450_000],
-  antigravity: [200_000, 300_000, 400_000, 500_000, 600_000, 700_000, 800_000, 900_000, 1_000_000]
+  antigravity: [200_000, 300_000, 400_000, 500_000, 600_000, 700_000, 800_000, 900_000, 1_000_000],
+  muse: [100_000, 150_000, 200_000, 300_000, 400_000, 500_000, 800_000]
 }
 
-export const ENGINE_COMPACT_DEFAULT: Readonly<Record<'codex' | 'antigravity', number>> = { codex: 0, antigravity: AUTO_COMPACT_DEFAULT_AT }
+export const ENGINE_COMPACT_DEFAULT: Readonly<Record<'codex' | 'antigravity' | 'muse', number>> = {
+  codex: 0,
+  antigravity: AUTO_COMPACT_DEFAULT_AT,
+  muse: AUTO_COMPACT_DEFAULT_AT
+}
 
-export const compactAtFor = (engine: 'codex' | 'antigravity', compactAt: number | undefined, window: number): number =>
+export const compactAtFor = (engine: 'codex' | 'antigravity' | 'muse', compactAt: number | undefined, window: number): number =>
   compactAt ?? (window >= LARGE_CONTEXT_WINDOW ? ENGINE_COMPACT_DEFAULT[engine] : 0)
 
-export const isCompactStop = (n: unknown, engine?: 'codex' | 'antigravity'): n is number =>
+export const isCompactStop = (n: unknown, engine?: 'codex' | 'antigravity' | 'muse'): n is number =>
   n === 0 || (engine ? [ENGINE_COMPACT_STOPS[engine]] : Object.values(ENGINE_COMPACT_STOPS)).some((s) => s.includes(n as number))
 
 export function engineFirePoint(compactAt: number | undefined, window: number | undefined): number | undefined {

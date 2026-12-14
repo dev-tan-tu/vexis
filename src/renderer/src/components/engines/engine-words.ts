@@ -41,22 +41,53 @@ function agyReason(auth: EngineAuth): string | undefined {
   }
 }
 
+function museReason(auth: EngineAuth): string | undefined {
+  switch (auth.state) {
+    case 'missing':
+      return getT()('chrome.engine.muse.install')
+    case 'unsupported':
+      return getT()('chrome.engine.muse.unsupported')
+    case 'cant-start':
+      return getT()('chrome.engine.muse.cantStart')
+    case 'signed-out':
+    case 'rejected':
+      return getT()('chrome.engine.muse.signIn')
+    default:
+      return undefined
+  }
+}
+
 export function engineReason(auth: EngineAuth): string | undefined {
-  return auth.engine === 'codex' ? reasonFor(auth) : agyReason(auth)
+  if (auth.engine === 'codex') return reasonFor(auth)
+  if (auth.engine === 'muse') return museReason(auth)
+  return agyReason(auth)
 }
 
 export function agyBannerFor(auth: EngineAuth): EngineBanner | undefined {
   const t = getT()
+  const isMuse = auth.engine === 'muse'
   switch (auth.state) {
     case 'signed-out':
     case 'rejected':
       return { ...SIGNED_OUT_BANNER, action: 'signIn' }
     case 'missing':
-      return { word: t('chrome.engine.agy.notInstalled'), message: t('chrome.engine.agy.setUpHere'), action: 'signIn' }
+      return {
+        word: t(isMuse ? 'chrome.engine.muse.notInstalled' : 'chrome.engine.agy.notInstalled'),
+        message: t(isMuse ? 'chrome.engine.muse.setUpHere' : 'chrome.engine.agy.setUpHere'),
+        action: isMuse ? 'settings' : 'signIn'
+      }
     case 'unsupported':
-      return { word: t('chrome.engine.agy.cliUnsupported'), message: t('chrome.engine.agy.updateIt'), action: 'settings' }
+      return {
+        word: t(isMuse ? 'chrome.engine.muse.cliUnsupported' : 'chrome.engine.agy.cliUnsupported'),
+        message: t(isMuse ? 'chrome.engine.muse.updateIt' : 'chrome.engine.agy.updateIt'),
+        action: 'settings'
+      }
     case 'cant-start':
-      return { word: t('chrome.engine.agy.cantStartWord'), message: t('chrome.engine.banner.checkAgain'), action: 'check' }
+      return {
+        word: t(isMuse ? 'chrome.engine.muse.cantStartWord' : 'chrome.engine.agy.cantStartWord'),
+        message: t('chrome.engine.banner.checkAgain'),
+        action: 'check'
+      }
     default:
       return undefined
   }

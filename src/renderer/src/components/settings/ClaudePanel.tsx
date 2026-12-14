@@ -11,6 +11,7 @@ import { EFFORT_OPTIONS } from './options'
 import { CEILING_STOPS, fmtCeiling } from './ceiling'
 import { CascadeSelect, SetGroup, SettingRow } from './controls'
 import { Button, Select, Switch } from '../controls'
+import { ClaudeProviders } from './ClaudeProviders'
 import { ClaudeTools } from './ClaudeTools'
 import { EngineHead, useClaudeAccount } from './EngineStatus'
 import { OutputStyleRow } from './OutputStyleRow'
@@ -148,6 +149,9 @@ export function ClaudePanel({ project, active }: { project?: Project | undefined
       <AccountRows />
       <NewSessionRows />
       <CompactionRows />
+      <SetGroup label="Model Providers (Muse2API / OpenAI / Ollama / Custom)">
+        <ClaudeProviders />
+      </SetGroup>
       <SetGroup label={t('settings.tab.tools')}>
         <ClaudeTools project={project} />
       </SetGroup>

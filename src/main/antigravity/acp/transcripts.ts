@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
-import { agyConversationId } from '@shared/antigravity'
-import type { HistoryItem, HistoryPage, UsageSnapshot } from '@shared/protocol'
+import { ANTIGRAVITY_CODEC, type AcpCodec } from '../../acp/codec'
+import type { HistoryItem, HistoryPage, SubAgentMeta, UsageSnapshot } from '@shared/protocol'
 import type { AnsweredQuestionEntry, ExternalSession, ExternalTranscripts, ForkFate, HistoryReadOpts, RewindFate } from '../../ports'
 import type { HistoryCache } from '../history-cache'
 import { mediaCopier } from '../images'
@@ -19,6 +19,7 @@ export interface AcpTranscriptDeps {
   record: AcpRecordStore
   ledgers: PromptLedgers
   records: TurnRecords
+  codec?: AcpCodec | undefined
   saveDir(): string
   answeredQuestions?: ((agentSessionId: string) => AnsweredQuestionEntry[]) | undefined
   running(cid: string): boolean
@@ -63,8 +64,12 @@ export class AcpTranscripts implements ExternalTranscripts {
     return droppedItems ? { items: items.slice(droppedItems), droppedItems } : { items }
   }
 
+  private get codec(): AcpCodec {
+    return this.deps.codec ?? ANTIGRAVITY_CODEC
+  }
+
   public items(agentSessionId: string): HistoryItem[] {
-    const cid = agyConversationId(agentSessionId)
+    const cid = this.codec.conversationId(agentSessionId)
     const ledger = this.deps.ledgers.of(cid)
     const agyId = this.deps.imports?.pending(cid)
     const steps = agyId ? (this.deps.imports?.steps(cid, agyId) ?? []) : this.steps(cid)
@@ -80,7 +85,42 @@ export class AcpTranscripts implements ExternalTranscripts {
   }
 
   public async latestUsage(agentSessionId: string): Promise<UsageSnapshot | null> {
-    return this.deps.records.latestUsage(agyConversationId(agentSessionId))
+    return this.deps.records.latestUsage(this.codec.conversationId(agentSessionId))
+  }
+
+  public async getSubAgentRuns(agentSessionId: string): Promise<Record<string, HistoryItem[]>> {
+    const cid = this.codec.conversationId(agentSessionId)
+    const steps = this.steps(cid)
+    const grouped = new Map<string, StepFinal[]>()
+    for (const s of steps) {
+      if (!s.parentTrajectoryId || s.parentTrajectoryId === cid) continue
+      const bucket = grouped.get(s.parentTrajectoryId)
+      if (bucket) bucket.push(s)
+      else grouped.set(s.parentTrajectoryId, [s])
+    }
+    const cwd = this.deps.ledgers.of(cid).cwd()
+    const out: Record<string, HistoryItem[]> = {}
+    for (const [subId, subSteps] of grouped) {
+      out[subId] = historyFromSteps(subSteps, {
+        cwd,
+        entries: [],
+        records: [],
+        answered: [],
+        media: mediaCopier(this.deps.saveDir, () => cid)
+      })
+    }
+    return out
+  }
+
+  public async getSubAgentMeta(agentSessionId: string): Promise<Record<string, SubAgentMeta>> {
+    const cid = this.codec.conversationId(agentSessionId)
+    const steps = this.steps(cid)
+    const out: Record<string, SubAgentMeta> = {}
+    for (const s of steps) {
+      if (!s.parentTrajectoryId || s.parentTrajectoryId === cid || out[s.parentTrajectoryId]) continue
+      out[s.parentTrajectoryId] = {}
+    }
+    return out
   }
 
   public async rename(): Promise<void> {}
@@ -90,7 +130,7 @@ export class AcpTranscripts implements ExternalTranscripts {
   public async unarchive(): Promise<void> {}
 
   public async delete(agentSessionId: string): Promise<boolean> {
-    const cid = agyConversationId(agentSessionId)
+    const cid = this.codec.conversationId(agentSessionId)
     for (const id of [cid, ...this.deps.ledgers.of(cid).earlier()]) deleteConversation(this.deps, id)
     return true
   }

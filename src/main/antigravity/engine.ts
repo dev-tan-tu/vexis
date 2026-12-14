@@ -107,6 +107,7 @@ export class AntigravityEngine implements ExternalEnginePort, CrossAgentRunner {
       cache,
       appTools: this.appTools,
       profile,
+      extraMcpServers: deps.extraMcpServers,
       where: { env: deps.env, platform: platformName, home: deps.env.HOME ?? homedir() },
       saveDir,
       spent: (sessionId, cid, turnTokens) => this.spend(sessionId, cid, turnTokens),
@@ -189,6 +190,10 @@ export class AntigravityEngine implements ExternalEnginePort, CrossAgentRunner {
 
   public seedCarry(frame: CarryText, cwd: string): Promise<CarriedConversation> {
     return Promise.resolve(this.handoffs.seedCarry(frame, cwd))
+  }
+
+  public sessionPid(sessionId: string): number | undefined {
+    return this.sessions.current(sessionId)?.process.pid
   }
 
   public dropSession(sessionId: string): void {

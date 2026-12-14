@@ -1,10 +1,13 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
+import type { AgentEngine } from '@shared/protocol'
 import type { Persistence } from './store'
+import { evaluateUnifiedPolicies } from '../session/gates/unified-policy'
 
 export interface PermissionPolicy {
   projectPath: string
   toolName: string
   decision: 'allow' | 'deny'
+  engine?: AgentEngine | 'all' | undefined
   savedFrom?: string | undefined
   savedAt?: number | undefined
 }
@@ -16,10 +19,21 @@ export class PoliciesStore {
     return this.persist.data
   }
 
-  public findPolicy(projectPath: string, toolName: string): PermissionPolicy | undefined {
-    return this.data.permissionPolicies.find(
-      (p) => p.projectPath === projectPath && p.toolName === toolName
+  public findPolicy(
+    projectPath: string,
+    toolName: string,
+    input?: Record<string, unknown>,
+    engine?: AgentEngine
+  ): PermissionPolicy | undefined {
+    const exact = this.data.permissionPolicies.find(
+      (p) => p.projectPath === projectPath && p.toolName === toolName && (!p.engine || p.engine === 'all' || !engine || p.engine === engine)
     )
+    if (exact) return exact
+    return evaluateUnifiedPolicies(this.data.permissionPolicies, { projectPath, toolName, input, engine })
+  }
+
+  public listAllPolicies(): PermissionPolicy[] {
+    return [...this.data.permissionPolicies]
   }
 
   public savePolicy(policy: PermissionPolicy): void {
@@ -32,7 +46,7 @@ export class PoliciesStore {
   }
 
   public listPolicies(projectPath: string): PermissionPolicy[] {
-    return this.data.permissionPolicies.filter((p) => p.projectPath === projectPath)
+    return this.data.permissionPolicies.filter((p) => p.projectPath === projectPath || p.projectPath === '*')
   }
 
   public removePolicy(projectPath: string, toolName: string): void {

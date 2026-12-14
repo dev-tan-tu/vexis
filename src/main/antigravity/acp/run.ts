@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
 import { randomUUID } from 'node:crypto'
-import { AGY_ACP_ID_PREFIX, agyAgentSessionId, agyConversationId } from '@shared/antigravity'
+import { ANTIGRAVITY_CODEC, type AcpCodec } from '../../acp/codec'
 import type { AgentEvent, PermissionMode } from '@shared/protocol'
 import { coalesceDeltas, DELTA_COALESCE_MS, OUTPUT_COALESCE_MS, type CoalescedEmit } from '../../platform/delta-coalescer'
 import { logger } from '../../platform/logger'
@@ -70,10 +70,15 @@ export class AcpRun implements AgentRun {
   private ended = false
   public readonly generateSessionTitle = (): Promise<string | null> => this.title.named
 
+  private get codec(): AcpCodec {
+    return this.deps.codec ?? ANTIGRAVITY_CODEC
+  }
+
   public constructor(
     private readonly deps: AcpRunDeps,
     public readonly params: StartTurnParams
   ) {
+    const codec = deps.codec ?? ANTIGRAVITY_CODEC
     this.turnId = params.attach?.turnId ?? randomUUID()
     this.done = new Promise((resolve) => (this.resolveDone = resolve))
     this.endedPromise = new Promise((resolve) => (this.endedSignal = resolve))
@@ -81,11 +86,11 @@ export class AcpRun implements AgentRun {
     this.kind = runKindOf(params.prompt, deps.profile)
     this.mode = params.permissionMode
     this.emitter = coalesceDeltas((e) => this.emitNow(e), DELTA_COALESCE_MS, OUTPUT_COALESCE_MS)
-    this.cid = params.resume === undefined ? `${AGY_ACP_ID_PREFIX}${newConversationId()}` : agyConversationId(params.resume)
+    this.cid = params.resume === undefined ? `${codec.acpIdPrefix}${newConversationId()}` : codec.conversationId(params.resume)
     this.ledger = deps.ledgers.of(this.cid)
     this.window = deps.records.latestUsage(this.cid)?.contextWindow ?? 0
     this.normalizer = newNormalizer({ deps, params, turnId: this.turnId, ledger: this.ledger, cid: () => this.cid })
-    this.prompts = new AcpPrompts({ isEnded: () => this.ended, running: () => !this.ending && !this.abort.signal.aborted, mark: (p) => this.clock.mark(p), end: (e, r) => this.end(e, r), endFailed: (err) => this.endFailed(err), notice: (t) => this.notice(t), passing: (e) => isPassing(spokenEnd(e, this.live?.pipeline)), retrying: (delayMs) => this.emit({ type: 'api.retry', sessionId: params.sessionId, attempt: 1, maxRetries: 1, delayMs }), stallMs: deps.stallMs, retryMs: deps.retryMs, cancelWaitMs: deps.timings?.cancelGraceMs })
+    this.prompts = new AcpPrompts({ isEnded: () => this.ended, running: () => !this.ending && !this.abort.signal.aborted, mark: (p) => this.clock.mark(p), end: (e, r) => this.end(e, r), endFailed: (err) => this.endFailed(err), notice: (t) => this.notice(t), passing: (e) => isPassing(spokenEnd(e, this.live?.pipeline, codec)), retrying: (delayMs) => this.emit({ type: 'api.retry', sessionId: params.sessionId, attempt: 1, maxRetries: 1, delayMs }), stallMs: deps.stallMs, retryMs: deps.retryMs, cancelWaitMs: deps.timings?.cancelGraceMs })
     this.compaction = new AcpCompaction(compactHost(this.parts()), this.kind === 'compact')
     this.changes = new TurnChanges(params.cwd)
     const steerable = this.kind === 'turn' && !params.attach && deps.profile.steer.reply !== 'rejected'
@@ -93,7 +98,7 @@ export class AcpRun implements AgentRun {
     const { sessionId, wake } = params
     this.emit({ type: 'turn.started', sessionId, turnId: this.turnId, ...(this.steering ? { steerTraits: steerTraits(this.steering) } : {}), ...(wake ? { wake } : {}) })
     params.status.turnAnnounced(params.attach ? 'self-started' : 'app')
-    if (params.resume === undefined && this.kind !== 'clear' && this.kind !== 'remote') params.onAgentSessionId(agyAgentSessionId(this.cid))
+    if (params.resume === undefined && this.kind !== 'clear' && this.kind !== 'remote') params.onAgentSessionId(codec.agentSessionId(this.cid))
     this.entry = this.ledger.mint('prompt', this.turnId, { images: this.kind === 'turn' ? params.images : undefined })
     if (this.kind === 'turn') this.ledger.ranIn(params.cwd)
     deps.live(this, true)
@@ -178,7 +183,7 @@ export class AcpRun implements AgentRun {
     const listener = runListener(listenerHost(this.parts()), live)
     this.attached = this.params.attach && attachedTurn(this.parts(), live, this.entry.anchor, this.startedAt ?? Date.now())
     this.releases.push(session.attach(this.attached?.listener(listener) ?? listener), this.deps.appTools.attach(this.params.sessionId, this.turnId))
-    if (session.skippedHttp.length) this.notice(`Antigravity can’t reach the app’s tools or the MCP servers ${session.skippedHttp.join(', ')} over HTTP.`)
+    if (session.skippedHttp.length) this.notice(`${this.codec.displayName} can’t reach the app’s tools or the MCP servers ${session.skippedHttp.join(', ')} over HTTP.`)
     return live
   }
 
@@ -195,11 +200,11 @@ export class AcpRun implements AgentRun {
 
   private endFailed(err: unknown): void {
     if (this.abort.signal.aborted || this.live?.stopper.requested) return this.end({ end: 'interrupted' })
-    this.end(failedEnd(failureOf(err, true)))
+    this.end(failedEnd(failureOf(err, true, this.codec)))
   }
 
   private lost(why: AcpCloseReason): void {
-    if (!this.ended) this.endFailed(new AcpRpcError(ACP_LOCAL.gone, `agy closed (${why})`))
+    if (!this.ended) this.endFailed(new AcpRpcError(ACP_LOCAL.gone, `${this.codec.binaryName} closed (${why})`))
   }
 
   private side(update: SideUpdate): void {
@@ -223,7 +228,7 @@ export class AcpRun implements AgentRun {
     this.ending = true
     this.attached?.close()
     if (this.params.attach && !this.live) this.deps.sessions.current(this.params.sessionId)?.stray?.reject()
-    const end = spokenEnd(reported, this.live?.pipeline)
+    const end = spokenEnd(reported, this.live?.pipeline, this.codec)
     this.steering?.close()
     this.compaction.finish(end.end === 'completed')
     this.live?.pipeline.finish(end.end === 'completed' ? 'done' : end.end === 'interrupted' ? 'stopped' : 'canceled')

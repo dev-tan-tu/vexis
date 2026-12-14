@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
 import { randomUUID } from 'crypto'
+import { sessionEngine } from '@shared/engines'
 import type { AgentEvent, PermissionDecision, PermissionRequest } from '@shared/protocol'
 import type { PermissionOutcome, PolicyStore, SessionStore } from '../../ports'
 import { needsConfirm } from '../../tool-danger'
@@ -124,7 +125,9 @@ export class PermissionBroker {
 
   private autoOutcome(args: PermissionRequestArgs): PermissionOutcome | undefined {
     const saved = !this.isReview(args.sessionId) && args.toolName !== SANDBOX_NETWORK
-    const policy = saved ? this.policies.findPolicy(args.projectPath, args.toolName) : undefined
+    const session = this.sessions.getSession(args.sessionId)
+    const engine = session ? sessionEngine(session) : undefined
+    const policy = saved ? this.policies.findPolicy(args.projectPath, args.toolName, args.input, engine) : undefined
     if (policy) {
       plog.debug(`[${args.sessionId.slice(0, 8)}] ${args.toolName}: policy ${policy.decision} (auto)`)
       return policy.decision === 'allow'
@@ -207,6 +210,10 @@ export class PermissionBroker {
 
   public openRequests(sessionId: string): PermissionRequest[] {
     return this.gate.openFor(sessionId).map((g) => g.meta.request)
+  }
+
+  public allOpenRequests(): Array<{ sessionId: string; requestId: string; request: PermissionRequest }> {
+    return this.gate.allOpen().map((g) => ({ sessionId: g.sessionId, requestId: g.requestId, request: g.meta.request }))
   }
 
   public answerPlan(requestId: string, allow: boolean): PlanGateResolution | undefined {

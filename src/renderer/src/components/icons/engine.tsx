@@ -54,8 +54,29 @@ export const AntigravityMark = (p: P) => {
   )
 }
 
+export const MuseMark = (p: P) => {
+  const grad = `muse-mark-${useId().replace(/[^a-zA-Z0-9-]/g, '')}`
+  return (
+    <svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" {...p}>
+      <path
+        d="M12 2.5L14.4 9.2L21.5 12L14.4 14.8L12 21.5L9.6 14.8L2.5 12L9.6 9.2L12 2.5Z"
+        fill={`url(#${grad})`}
+      />
+      <circle cx="12" cy="12" r="2.2" fill="#FFFFFF" fillOpacity="0.9" />
+      <defs>
+        <linearGradient id={grad} x1="2.5" y1="2.5" x2="21.5" y2="21.5" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#0082FB" />
+          <stop offset="0.55" stopColor="#6D5BFF" />
+          <stop offset="1" stopColor="#D946EF" />
+        </linearGradient>
+      </defs>
+    </svg>
+  )
+}
+
 export const ENGINE_MARK: Record<AgentEngine, (p: P) => React.JSX.Element> = {
   claude: ClaudeMark,
   codex: CodexMark,
-  antigravity: AntigravityMark
+  antigravity: AntigravityMark,
+  muse: MuseMark
 }

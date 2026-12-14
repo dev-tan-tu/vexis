@@ -1,14 +1,17 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
 import { statSync } from 'fs'
 import { ownRoot, type HistoryPage, type SearchHit, type Session } from '@shared/protocol'
-import { isClaudeSession } from '@shared/engines'
+import { isClaudeSession, sessionEngine } from '@shared/engines'
 import { MAX_READ_BYTES, transcriptPath } from '../transcript'
 import { yieldToEventLoop } from '../transcript/stream'
+import { getSharedFtsIndex } from '../store/store'
+import type { FtsIndex } from '../store/sqlite-store'
 import { SearchTextCache, type CachedSession } from './search-text-cache'
 import { mayMention, readClaudePage, searchTranscripts, type ScanItems, type SearchableSession } from './transcript-search'
 
 interface Indexed extends CachedSession {
   projectPath: string
+  engine: import('@shared/protocol').AgentEngine
   transcript?: string
   large?: true
   missing?: true
@@ -16,12 +19,18 @@ interface Indexed extends CachedSession {
 
 export class SearchIndex {
   private readonly texts: SearchTextCache<Indexed>
+  private readonly fts: FtsIndex | null
   private queue: Indexed[] = []
   private filling = false
   private searching = 0
   private readonly paths = new Map<string, string>()
 
-  public constructor(history: (sessionId: string) => Promise<HistoryPage>, texts?: SearchTextCache<Indexed>) {
+  public constructor(
+    history: (sessionId: string) => Promise<HistoryPage>,
+    texts?: SearchTextCache<Indexed>,
+    fts: FtsIndex | null = getSharedFtsIndex()
+  ) {
+    this.fts = fts
     this.texts =
       texts ??
       new SearchTextCache<Indexed>((s) => (s.transcript ? readClaudePage(s.transcript, s.agentSessionId) : history(s.sessionId)))
@@ -31,7 +40,15 @@ export class SearchIndex {
     const indexed = this.indexedAll(sessions)
     this.searching++
     try {
-      return await searchTranscripts(indexed.map((s) => this.searchable(s)), query)
+      const ftsHits = this.fts && query.trim()
+        ? this.fts.search(query, new Set(indexed.map((s) => s.sessionId)))
+        : []
+      const scanned = await searchTranscripts(indexed.map((s) => this.searchable(s)), query)
+      if (!ftsHits.length) return scanned
+      const merged = new Map<string, SearchHit>()
+      for (const hit of scanned) merged.set(hit.sessionId, hit)
+      for (const hit of ftsHits) if (!merged.has(hit.sessionId)) merged.set(hit.sessionId, hit)
+      return [...merged.values()]
     } finally {
       this.searching--
       if (query.trim()) this.fill(indexed)
@@ -61,8 +78,9 @@ export class SearchIndex {
   }
 
   private indexedOf(s: Session, agentSessionId: string): Indexed {
-    const base = { sessionId: s.id, agentSessionId, lastActiveAt: s.lastActiveAt ?? 0, projectPath: ownRoot(s) }
-    if (!isClaudeSession(s)) return base
+    const engine = sessionEngine(s)
+    const base = { sessionId: s.id, agentSessionId, engine, lastActiveAt: s.lastActiveAt ?? 0, projectPath: ownRoot(s) }
+    if (!isClaudeSession(s)) return { ...base, version: String(s.lastActiveAt ?? 0) }
     const transcript = this.paths.get(agentSessionId) ?? transcriptPath(base.projectPath, agentSessionId)
     this.paths.set(agentSessionId, transcript)
     const st = statSync(transcript, { throwIfNoEntry: false })
@@ -87,7 +105,10 @@ export class SearchIndex {
     for (let s = this.queue.shift(); s && !this.texts.full; s = this.queue.shift()) {
       if (s.missing || this.texts.has(s) || this.texts.recent(s, RECENT_MS)) continue
       while (this.searching) await pause()
-      await this.texts.items(s)
+      const items = await this.texts.items(s)
+      if (items && this.fts && this.fts.needsIndex(s.sessionId, s.version ?? '')) {
+        this.fts.upsertSession(s.sessionId, s.agentSessionId, s.engine, s.version ?? '', items)
+      }
       await yieldToEventLoop()
     }
   }

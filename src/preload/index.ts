@@ -18,6 +18,7 @@ import { fileViewerBridge } from './file-viewer'
 import { mcpCommands } from './mcp'
 import { messagingCommands } from './messaging'
 import { organizationCommands } from './organization'
+import { orchestrationCommands } from './orchestration'
 import { osCommands } from './os'
 import { projectCommands } from './projects'
 import { remoteSyncCommands } from './remote-sync'
@@ -63,6 +64,7 @@ const api: { [K in CommandName]: BridgeFn<K> } & PreloadNonCommand = {
   ...updateCommands,
   ...allBrowserCommands,
   ...toolWindowBridge,
+  ...orchestrationCommands,
 
   onEvent: listen<AgentEvent>(CHANNELS.event),
   onMenuCommand: listen<string>(CHANNELS.menuCommand)

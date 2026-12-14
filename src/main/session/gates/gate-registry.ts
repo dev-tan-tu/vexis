@@ -287,4 +287,8 @@ export class GateRegistry {
   public openPermissionRequests(sessionId: string): PermissionRequest[] {
     return this.broker.openRequests(sessionId)
   }
+
+  public allOpenPermissions(): Array<{ sessionId: string; requestId: string; request: PermissionRequest }> {
+    return this.broker.allOpenRequests()
+  }
 }

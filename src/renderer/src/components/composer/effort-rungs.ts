@@ -29,7 +29,8 @@ export const RUNGS: Rung[] = [
 const OWN_RUNGS: Record<AgentEngine, Partial<Record<EffortRung, Rung>>> = {
   claude: {},
   codex: { ultra: makeRung('ultra', 'ultra', 'composer.effort.ultra.codexTeach') },
-  antigravity: {}
+  antigravity: {},
+  muse: {}
 }
 
 function ladderOf(e: AgentEngine): typeof RUNGS {
@@ -48,7 +49,8 @@ export interface TierCopy {
 const TIER_COPY: Record<AgentEngine, TierCopy> = {
   claude: withText({}, { mark: 'composer.effort.workflowsOn' }),
   codex: {},
-  antigravity: {}
+  antigravity: {},
+  muse: {}
 }
 
 export function rungsFor(engine: AgentEngine): typeof RUNGS {

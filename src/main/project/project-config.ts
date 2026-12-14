@@ -108,13 +108,44 @@ function projectMcpServersUpward(projectPath: string): ScopedServers {
   return { scope: 'project', servers, declaredIn }
 }
 
+function extraAgentUserMcpServers(): { servers: Record<string, RawMcpEntry>; declaredIn: Record<string, string> } {
+  const servers: Record<string, RawMcpEntry> = {}
+  const declaredIn: Record<string, string> = {}
+  const home = homedir()
+  const candidates = [
+    join(home, '.gemini', 'config', 'mcp_config.json'),
+    join(home, '.gemini', 'antigravity', 'mcp_config.json'),
+    join(home, '.muse', 'settings.json')
+  ]
+  for (const file of candidates) {
+    const parsed = readJson<{ mcpServers?: Record<string, RawMcpEntry> }>(file)
+    for (const [name, entry] of Object.entries(parsed?.mcpServers ?? {})) {
+      if (!entry || name in servers) continue
+      servers[name] = entry
+      declaredIn[name] = file
+    }
+  }
+  return { servers, declaredIn }
+}
+
 function scopedServers(projectPath: string, userFile: string): { all: ScopedServers[]; off: Set<string> } {
   const claude = readJson<ClaudeJson>(userFile)
   const local = claude?.projects?.[claudeProjectKey(projectPath)]
   const off = local?.disabledMcpServers
+  const userServers: Record<string, RawMcpEntry> = { ...(claude?.mcpServers ?? {}) }
+  const userDeclaredIn: Record<string, string> = {}
+  if (userFile === USER_CONFIG_FILE) {
+    const extra = extraAgentUserMcpServers()
+    for (const [name, entry] of Object.entries(extra.servers)) {
+      if (!(name in userServers)) {
+        userServers[name] = entry
+        if (extra.declaredIn[name]) userDeclaredIn[name] = extra.declaredIn[name]!
+      }
+    }
+  }
   return {
     all: [
-      { scope: 'user', servers: claude?.mcpServers ?? {} },
+      { scope: 'user', servers: userServers, ...(Object.keys(userDeclaredIn).length ? { declaredIn: userDeclaredIn } : {}) },
       { scope: 'local', servers: local?.mcpServers ?? {} },
       projectMcpServersUpward(projectPath)
     ],

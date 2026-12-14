@@ -15,23 +15,26 @@ export const CODEX_DEFAULT_THINKING: ThinkingMode = 'high'
 export const AGY_PREFIX = 'agy:'
 export const AGY_DEFAULT_MODEL: ModelId = 'agy:default'
 export const AGY_DEFAULT_THINKING: ThinkingMode = 'high'
+export const MUSE_PREFIX = 'muse:'
+export const MUSE_DEFAULT_MODEL: ModelId = 'muse:default'
+export const MUSE_DEFAULT_THINKING: ThinkingMode = 'high'
 
 export interface EngineEntry {
   readonly id: AgentEngine
   readonly name: string
-  readonly prefix: '' | 'codex:' | 'agy:'
+  readonly prefix: '' | 'codex:' | 'agy:' | 'muse:'
   readonly defaultModel: ModelId
   readonly defaultThinking: ThinkingMode
   readonly settingsKeys?: {
-    model: 'codexModel' | 'antigravityModel'
-    thinking: 'codexThinking' | 'antigravityThinking'
-    compact: 'codexCompactAt' | 'antigravityCompactAt'
+    model: 'codexModel' | 'antigravityModel' | 'museModel'
+    thinking: 'codexThinking' | 'antigravityThinking' | 'museThinking'
+    compact: 'codexCompactAt' | 'antigravityCompactAt' | 'museCompactAt'
   }
   readonly capabilities: EngineCapabilities
 }
 
-export const ENGINE_IDS: readonly AgentEngine[] = ['claude', 'codex', 'antigravity']
-export const EXTERNAL_ENGINES: readonly ExternalEngine[] = ['codex', 'antigravity']
+export const ENGINE_IDS: readonly AgentEngine[] = ['claude', 'codex', 'antigravity', 'muse']
+export const EXTERNAL_ENGINES: readonly ExternalEngine[] = ['codex', 'antigravity', 'muse']
 
 export const ENGINES: Readonly<Record<AgentEngine, EngineEntry>> = {
   claude: {
@@ -50,7 +53,7 @@ export const ENGINES: Readonly<Record<AgentEngine, EngineEntry>> = {
       asides: true,
       rewind: true,
       fork: true,
-      carryTo: ['codex', 'antigravity'],
+      carryTo: ['codex', 'antigravity', 'muse'],
       limits: true,
       schedules: true,
       nests: true,
@@ -77,7 +80,7 @@ export const ENGINES: Readonly<Record<AgentEngine, EngineEntry>> = {
       asides: true,
       rewind: true,
       fork: true,
-      carryTo: ['claude', 'antigravity'],
+      carryTo: ['claude', 'antigravity', 'muse'],
       limits: true,
       schedules: true,
       nests: true,
@@ -100,11 +103,11 @@ export const ENGINES: Readonly<Record<AgentEngine, EngineEntry>> = {
       efforts: ['low', 'medium', 'high', 'extra'],
       steer: { lands: 'fold', withdrawable: false },
       skills: 'engine',
-      mcp: 'none',
+      mcp: 'engine',
       asides: true,
       rewind: true,
       fork: true,
-      carryTo: ['claude', 'codex'],
+      carryTo: ['claude', 'codex', 'muse'],
       limits: true,
       schedules: true,
       nests: true,
@@ -113,13 +116,41 @@ export const ENGINES: Readonly<Record<AgentEngine, EngineEntry>> = {
       idleCompact: false,
       remote: 'session-command'
     }
+  },
+  muse: {
+    id: 'muse',
+    name: 'Muse',
+    prefix: MUSE_PREFIX,
+    defaultModel: MUSE_DEFAULT_MODEL,
+    defaultThinking: MUSE_DEFAULT_THINKING,
+    settingsKeys: { model: 'museModel', thinking: 'museThinking', compact: 'museCompactAt' },
+    capabilities: {
+      modes: ['default', 'acceptEdits', 'plan', 'auto', 'bypass'],
+      liveMode: true,
+      efforts: ['low', 'medium', 'high', 'extra'],
+      steer: { lands: 'fold', withdrawable: false },
+      skills: 'engine',
+      mcp: 'engine',
+      asides: true,
+      rewind: true,
+      fork: true,
+      carryTo: ['claude', 'codex', 'antigravity'],
+      limits: false,
+      schedules: true,
+      nests: true,
+      subAgents: true,
+      unsend: false,
+      idleCompact: false,
+      remote: false
+    }
   }
 }
 
 export const ENGINE_NAME: Readonly<Record<AgentEngine, string>> = {
   claude: ENGINES.claude.name,
   codex: ENGINES.codex.name,
-  antigravity: ENGINES.antigravity.name
+  antigravity: ENGINES.antigravity.name,
+  muse: ENGINES.muse.name
 }
 
 export const knownEngine = (s: { engine?: string | undefined }): boolean =>

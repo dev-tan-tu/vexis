@@ -36,7 +36,7 @@ const NOT_GIT = "The project folder isn't a git repository, so the run can't hav
 const ENGINE_MISSING: ReadonlySet<EngineState> = new Set(['missing', 'unsupported', 'cant-start'])
 
 export interface ScheduleLauncherDeps {
-  ports: Pick<Ports, 'sessionStore' | 'projectStore' | 'settings' | 'codexEngine' | 'antigravityEngine' | 'usage'>
+  ports: Pick<Ports, 'sessionStore' | 'projectStore' | 'settings' | 'codexEngine' | 'antigravityEngine' | 'museEngine' | 'externalEngines' | 'usage'>
   lifecycle: Pick<SessionLifecycle, 'createSession' | 'deleteSession' | 'archiveSession'>
   engine: Pick<TurnEngine, 'runTurn' | 'sendPrompt' | 'isRunning'>
   config: Pick<TurnConfigResolver, 'effectiveOptions'>

@@ -5,7 +5,7 @@ import { isAuthError } from '../../transcript'
 import { externalEngine, limitFeed, type Ports } from '../../ports'
 import type { TurnFacts } from '../turn/turn-ends'
 
-type TrackerPorts = Pick<Ports, 'codexEngine' | 'antigravityEngine'>
+type TrackerPorts = Pick<Ports, 'codexEngine' | 'antigravityEngine' | 'museEngine' | 'externalEngines'>
 
 const epochMs = (at: number): number => (at < 1e12 ? at * 1000 : at)
 

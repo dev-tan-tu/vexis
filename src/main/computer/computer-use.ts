@@ -71,7 +71,7 @@ export class ComputerUse {
     const asked = unique(names).map((name) => resolve(running, name))
     const own = asked.filter((app) => this.deps.host.isOwn(app))
     const fresh = asked.filter((app) => !this.deps.host.isOwn(app) && !this.approvals.allows(sessionId, app))
-    const lines = own.length ? ["ShanFlow itself can't be allowed: it is the app you are running in."] : []
+    const lines = own.length ? ["Vexis itself can't be allowed: it is the app you are running in."] : []
     if (fresh.length) {
       const apps = fresh.map((app) => this.cardApp(app))
       const answer = await this.deps.ask(sessionId, { kind: 'computerApps', tool: 'request_access', apps }, signal)

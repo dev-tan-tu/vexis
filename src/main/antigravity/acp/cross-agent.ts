@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
-import { agyThoughtLevel, agyWireModel } from '@shared/antigravity'
+import { resolve, relative, isAbsolute } from 'node:path'
+import { ANTIGRAVITY_CODEC, type AcpCodec } from '../../acp/codec'
 import type { ActionCard, TaskEndStatus } from '@shared/protocol'
 import { logger } from '../../platform/logger'
 import type { CrossAgentOutcome, CrossAgentRunner, CrossAgentSink, CrossAgentSpec } from '../../ports'
@@ -23,6 +24,7 @@ import type { PermissionOutcome, PermissionRequest, PromptResult, SessionUpdate 
 export interface AcpCrossAgentDeps extends OneShotDeps {
   profile: AgyProfile
   where: OpenRequest['where']
+  codec?: AcpCodec | undefined
 }
 
 const log = logger('antigravity/acp-cross-agent')
@@ -50,16 +52,22 @@ export class AcpCrossAgents implements CrossAgentRunner {
       const profile = withCapabilities(this.deps.profile, conn.caps)
       conn.onUpdate((_, update) => run.update(update))
       conn.onRequest((req) => run.request(req))
-      const settings = { model: agyWireModel(spec.model), thoughtLevel: agyThoughtLevel(spec.effort) }
-      const { acpSessionId } = await openAcpSession(conn, profile, undefined, { cwd: spec.cwd, dirs: [], specs: [], where: this.deps.where, settings, mode: 'plan' })
+      const codec = this.deps.codec ?? ANTIGRAVITY_CODEC
+      const settings = { model: codec.wireModel(spec.model), thoughtLevel: codec.thoughtLevel(spec.effort) }
+      const mode = spec.mode === 'worktree-write' ? 'acceptEdits' : 'plan'
+      const { acpSessionId } = await openAcpSession(conn, profile, undefined, { cwd: spec.cwd, dirs: [], specs: [], where: this.deps.where, settings, mode })
       this.deps.own?.(acpSessionId)
       shot.opened(() => conn.notify('session/cancel', { sessionId: acpSessionId }))
-      const { blocks } = promptBlocks({ text: spec.prompt, images: [], carry: AGY_CROSS_AGENT_FRAME, takesImages: false })
+      const carryFrame = spec.mode === 'worktree-write'
+        ? `You are running as a background worker inside an isolated git worktree (${spec.cwd}). You may edit files strictly inside this worktree and run non-destructive verification commands. Do not access or modify files outside ${spec.cwd}.`
+        : AGY_CROSS_AGENT_FRAME
+      const { blocks } = promptBlocks({ text: spec.prompt, images: [], carry: carryFrame, takesImages: false })
       return run.answered(await conn.request<PromptResult>('session/prompt', { sessionId: acpSessionId, prompt: blocks }, spec.signal))
     } catch (err) {
       if (spec.signal.aborted) return run.end('stopped')
+      const codec = this.deps.codec ?? ANTIGRAVITY_CODEC
       log.warn(`[${spec.parentSessionId.slice(0, 8)}] cross agent ${spec.taskId} failed: ${err instanceof Error ? err.message : String(err)}`)
-      return run.end('failed', failureOf(err, true).message)
+      return run.end('failed', failureOf(err, true, codec).message)
     } finally {
       shot?.close()
     }
@@ -169,13 +177,33 @@ class CrossRun {
 
   private permission(req: PermissionRequest): PermissionOutcome {
     const call = payloadOf(this.calls.get(req.toolCall.toolCallId), req.toolCall)
-    const allowed = this.fence.allows(call)
+    const allowed = this.spec.mode === 'worktree-write' ? this.allowsWorktreeWrite(call) : this.fence.allows(call)
     if (!allowed) {
       this.refused = call.title || 'a tool'
       this.route(this.acc.denied(req.toolCall, 'Denied'))
       this.refusedAt = this.messages.length
     }
     return outcomeFor(req.options, allowed ? 'allow' : 'deny')
+  }
+
+  private allowsWorktreeWrite(call: AcpPayload): boolean {
+    if (this.fence.allows(call)) return true
+    const kind = call.kind ?? ''
+    if (kind === 'edit' || kind === 'delete' || kind === 'move') {
+      const locs = call.locations ?? []
+      if (!locs.length) return false
+      const root = resolve(this.spec.cwd)
+      return locs.every((loc) => {
+        const target = resolve(root, loc.path)
+        const rel = relative(root, target)
+        return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel))
+      })
+    }
+    if (kind === 'execute' && this.spec.allowedCommands?.length) {
+      const cmd = (call.title ?? '').trim()
+      return this.spec.allowedCommands.some((prefix) => cmd === prefix || cmd.startsWith(`${prefix} `))
+    }
+    return false
   }
 
   private noReply(): string {

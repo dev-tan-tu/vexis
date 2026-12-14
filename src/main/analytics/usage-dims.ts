@@ -16,7 +16,7 @@ import type {
 import type { TurnConfig, UsageCounter } from '../ports'
 
 const CLAUDE_FAMILIES = ['opus', 'sonnet', 'haiku', 'fable'] as const
-const EXTERNAL_FAMILY: Record<ExternalEngine, UsageDimValue<'family'>> = { codex: 'gpt', antigravity: 'gemini' }
+const EXTERNAL_FAMILY: Record<ExternalEngine, UsageDimValue<'family'>> = { codex: 'gpt', antigravity: 'gemini', muse: 'muse' }
 
 export function usageFamily(model: ModelId): UsageDimValue<'family'> {
   const engine = modelEngine(model)

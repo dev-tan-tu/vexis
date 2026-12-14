@@ -15,7 +15,8 @@ type CarriedItem = Extract<ThreadItem, { role: 'carried' }>
 const LEFT_OUT: Record<AgentEngine, MessageKey> = {
   claude: 'thread.carried.leftOut.claude',
   codex: 'thread.carried.leftOut.codex',
-  antigravity: 'thread.carried.leftOut.antigravity'
+  antigravity: 'thread.carried.leftOut.antigravity',
+  muse: 'thread.carried.leftOut.muse'
 }
 
 const turns = (n: number): string => getT()('thread.carried.turns', { count: n })

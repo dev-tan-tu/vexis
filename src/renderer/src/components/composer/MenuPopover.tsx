@@ -93,7 +93,7 @@ function AppMeta({ item }: { item: CommandRow }) {
 
 function SlashPreview({ item }: { item: CommandRow }) {
   const t = useT()
-  const tag = item.app ? 'ShanFlow' : item.source && t(SOURCE_TAG[item.source])
+  const tag = item.app ? 'Vexis' : item.source && t(SOURCE_TAG[item.source])
   return (
     <div className="at-preview">
       <div className="ap-title">

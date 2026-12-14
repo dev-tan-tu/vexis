@@ -88,6 +88,38 @@ export const PROVIDER_DEFS: ProviderDef[] = [
     note: 'Via Google’s OpenAI-compatible endpoint, translated in-app. Billed on your Google AI account.'
   },
   {
+    id: 'meta',
+    label: 'Meta Model API',
+    tier: 'translate',
+    wire: 'openai',
+    baseUrl: 'https://api.meta.ai/v1',
+    defaultModels: ['muse-spark-1.3', 'muse-spark-1.2', 'muse-ember'],
+    smallModel: 'muse-ember',
+    keyRequired: true,
+    note: 'Meta Model API (Muse Spark / Muse Ember) over OpenAI-compatible wire, translated in-app into Claude Code’s harness.'
+  },
+  {
+    id: 'ollama',
+    label: 'Ollama (Local)',
+    tier: 'translate',
+    wire: 'openai',
+    baseUrl: 'http://127.0.0.1:11434/v1',
+    defaultModels: ['qwen3-coder:32b', 'deepseek-r1:32b', 'llama4:scout'],
+    smallModel: 'qwen3-coder:14b',
+    keyRequired: false,
+    note: 'Local Ollama OpenAI-compatible endpoint translated in-app. No API key required.'
+  },
+  {
+    id: 'custom',
+    label: 'Custom OpenAI-Compatible',
+    tier: 'translate',
+    wire: 'openai',
+    baseUrl: 'http://127.0.0.1:8000/v1',
+    defaultModels: [],
+    keyRequired: false,
+    note: 'Any OpenAI-compatible gateway (vLLM, LiteLLM, corporate proxy) translated in-app. Configure base URL and models.'
+  },
+  {
     id: 'ninerouter',
     label: '9router',
     tier: 'router',

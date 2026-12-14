@@ -4,7 +4,7 @@ import { externalEngines, limitFeed, type AccountIdentity, type EngineAccount, t
 import { AccountWatcher } from '../session/plan/account-watcher'
 import type { NearLimitMonitor } from '../session/plan/near-limit-monitor'
 
-type EngineHandles = Pick<Ports, 'codexEngine' | 'antigravityEngine'>
+type EngineHandles = Pick<Ports, 'codexEngine' | 'antigravityEngine' | 'museEngine' | 'externalEngines'>
 
 const SIGNED_IN: ReadonlySet<EngineAuth['state']> = new Set(['ready', 'rejected'])
 

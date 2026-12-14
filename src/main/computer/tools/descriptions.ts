@@ -23,10 +23,10 @@ const ALLOWED_AT = 'The app at the point must be allowed in this conversation.'
 const ALLOWED_FRONT = 'The app in front must be allowed in this conversation.'
 
 export const DESCRIPTION: Record<ComputerToolName, string> = {
-  request_access: `Ask the user to allow apps for this conversation, by name or id, before you use them. ${WHEN} The user sees one card naming them and may decline; approval lasts while ShanFlow runs. ShanFlow itself can never be allowed.`,
+  request_access: `Ask the user to allow apps for this conversation, by name or id, before you use them. ${WHEN} The user sees one card naming them and may decline; approval lasts while Vexis runs. Vexis itself can never be allowed.`,
   list_apps: 'List the running apps with a window: each one\'s name and id, and whether it is allowed in this conversation.',
   open_app: `Open an allowed app, or bring it to the front. ${RETURNS}`,
-  screenshot: `See the main screen as it is now, with the app in front. ShanFlow's own windows are left out. ${POINTS}`,
+  screenshot: `See the main screen as it is now, with the app in front. Vexis's own windows are left out. ${POINTS}`,
   click: `Click at a point: left by default, right or middle with button, a double or triple click with count. ${ALLOWED_AT} ${POINTS} ${RETURNS}`,
   move: `Move the mouse to a point, for hover effects. ${ALLOWED_AT} ${POINTS} ${RETURNS}`,
   drag: `Press at one point, move to another and let go. The apps at both points must be allowed in this conversation. ${POINTS} ${RETURNS}`,

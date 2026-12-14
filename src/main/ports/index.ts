@@ -153,6 +153,8 @@ export interface Ports {
   remoteBridge?: RemoteBridgePort
   codexEngine?: CodexEnginePort
   antigravityEngine?: ExternalEnginePort
+  museEngine?: ExternalEnginePort
+  externalEngines?: Partial<Record<import('@shared/protocol').ExternalEngine, ExternalEnginePort>>
   diagramValidator?: DiagramValidator
   appTools?: AppToolHost
   usageTurns?: Partial<Record<AgentEngine, UsageTurnSource>>

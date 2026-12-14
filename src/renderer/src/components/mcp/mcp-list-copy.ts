@@ -44,14 +44,17 @@ export const BROWSE_CHATGPT_APPS = Object.assign(textRecord({ label: 'settings.m
   url: 'https://chatgpt.com/#settings/Connectors'
 })
 
-export const PROJECT_FILE: Record<AgentEngine, string> = { claude: '.mcp.json', codex: '.codex/config.toml', antigravity: '' }
+export const PROJECT_FILE: Record<AgentEngine, string> = { claude: '.mcp.json', codex: '.codex/config.toml', antigravity: '.mcp.json', muse: '.mcp.json' }
 
-export const USER_FILE: Record<AgentEngine, string> = Object.assign(textRecord({ antigravity: 'settings.mcp.agyUserFile' }), {
-  claude: '~/.claude.json',
-  codex: '~/.codex/config.toml'
-})
+export const USER_FILE: Record<AgentEngine, string> = Object.assign(
+  textRecord({ antigravity: 'settings.mcp.agyUserFile', muse: 'settings.mcp.museUserFile' }),
+  {
+    claude: '~/.claude.json',
+    codex: '~/.codex/config.toml'
+  }
+)
 
-const ENGINE_CLI: Record<AgentEngine, string> = { claude: 'Claude Code', codex: 'Codex', antigravity: 'Antigravity' }
+const ENGINE_CLI: Record<AgentEngine, string> = { claude: 'Claude Code', codex: 'Codex', antigravity: 'Antigravity', muse: 'Muse Code' }
 
 export const CODEX_INTRO = 'Model Context Protocol servers give Codex extra tools and data sources. Codex reads them from your Codex config.'
 
@@ -108,10 +111,16 @@ export const APPROVED_BY_ALL: Partial<Record<NonNullable<McpServerView['approved
 export const SIGNING_IN_WHY: Record<AgentEngine, string> = textRecord({
   claude: 'settings.mcp.signingIn.claude',
   codex: 'settings.mcp.signingIn.codex',
-  antigravity: 'settings.mcp.signingIn.agy'
+  antigravity: 'settings.mcp.signingIn.agy',
+  muse: 'settings.mcp.signingIn.muse'
 })
 
-export const SIGN_IN: Record<AgentEngine, string> = textRecord({ claude: 'settings.mcp.signIn', codex: 'settings.connectOut', antigravity: 'settings.mcp.signIn' })
+export const SIGN_IN: Record<AgentEngine, string> = textRecord({
+  claude: 'settings.mcp.signIn',
+  codex: 'settings.connectOut',
+  antigravity: 'settings.mcp.signIn',
+  muse: 'settings.mcp.signIn'
+})
 
 export const READ_ONLY: Partial<Record<McpSource, string>> = textRecord({ managed: 'settings.mcp.readOnlyManaged' })
 

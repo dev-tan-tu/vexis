@@ -23,6 +23,10 @@ function isShipping(command: string): boolean {
   return command === 'build' && process.env.HARDEN !== '0'
 }
 
+function useBytecode(command: string): boolean {
+  return isShipping(command) && process.env.BYTECODE !== '0'
+}
+
 function promptStrings(): string[] {
   const dir = resolve('src/main/prompts')
   if (!existsSync(dir)) return []
@@ -77,7 +81,7 @@ const configFor = (command: string): UserConfig => ({
           minifyInternalExports: true
         }
       },
-      bytecode: isShipping(command) && {
+      bytecode: useBytecode(command) && {
         chunkAlias: 'index',
         transformArrowFunctions: false,
         removeBundleJS: false,

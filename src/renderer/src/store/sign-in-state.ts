@@ -22,14 +22,15 @@ export function signInNeed(
 export const codexKeyTurnedDown = (s: Pick<State, 'codexKeyRejected' | 'engineAuth'>): boolean =>
   s.engineAuth.codex?.account === 'apiKey' && (s.codexKeyRejected || s.engineAuth.codex.state === 'rejected')
 
-export type SignInCardKind = 'claude' | CodexSignInKind | 'agy-google' | 'agy-verify'
+export type SignInCardKind = 'claude' | CodexSignInKind | 'agy-google' | 'agy-verify' | 'muse-meta'
 
 type CardKindOf = (message: string, s: Pick<State, 'engineAuth'>) => SignInCardKind | null
 
 const CARD_KIND: Record<AgentEngine, CardKindOf> = {
   claude: () => 'claude',
   codex: (message, s) => codexSignInKind(message, s.engineAuth.codex?.account === 'apiKey'),
-  antigravity: (message) => (isAgyVerifyReply(message) ? 'agy-verify' : 'agy-google')
+  antigravity: (message) => (isAgyVerifyReply(message) ? 'agy-verify' : 'agy-google'),
+  muse: () => 'muse-meta'
 }
 
 export function signInCardKind(engine: AgentEngine, message: string, s: Pick<State, 'engineAuth'>): SignInCardKind | null {

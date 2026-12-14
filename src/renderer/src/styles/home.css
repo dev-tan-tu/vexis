@@ -17,14 +17,21 @@
   text-align: center;
 }
 .land-logo {
-  width: 54px;
-  height: 54px;
+  width: 58px;
+  height: 58px;
   border-radius: 15px;
-  background: var(--accent);
+  background: #121214;
+  overflow: hidden;
   display: grid;
   place-items: center;
   margin: 0 auto 22px;
   box-shadow: var(--shadow-2);
+}
+.land-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 .land-logo svg {
   width: 40px;

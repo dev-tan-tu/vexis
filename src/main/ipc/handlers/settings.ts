@@ -13,7 +13,7 @@ function withoutIllegalCeiling<T extends { autoCompactCeiling?: number | null }>
   return rest as T
 }
 
-const STOP_KEYS = { compactAt: undefined, codexCompactAt: 'codex', antigravityCompactAt: 'antigravity' } as const
+const STOP_KEYS = { compactAt: undefined, codexCompactAt: 'codex', antigravityCompactAt: 'antigravity', museCompactAt: 'muse' } as const
 type StopKey = keyof typeof STOP_KEYS
 type StopPatch = { [K in StopKey]?: number | null | undefined }
 
@@ -34,10 +34,16 @@ export function settingsHandlers(
     getSettings: () => ctx.settingsStore.getSettings(),
     getLocale: () => ctx.locales.locale(),
     saveSettings: (raw) => {
-      const { codexBinaryPath: dropped, ...patch } = raw
-      if (dropped !== undefined) slog.warn('app: dropped codexBinaryPath (only the Engines dialog sets it)')
+      const { codexBinaryPath: dropped, museBinaryPath: droppedMuse, ...patch } = raw
+      if (dropped !== undefined || droppedMuse !== undefined) slog.warn('app: dropped binaryPath (only the Engines dialog sets it)')
       const settings = legal(patch, 'app')
       const next = ctx.settingsStore.saveSettings(settings)
+      if ('worktreeSandboxEnabled' in settings) {
+        process.env.SHANFLOW_WORKTREE_SANDBOX = next.worktreeSandboxEnabled ? '1' : '0'
+      }
+      if ('museProxyUrl' in settings || 'museProxyToken' in settings || 'museProfile' in settings) {
+        ctx.museEngine?.binaryChanged?.()
+      }
       if ('autoCompactCeiling' in settings) ctx.manager.engine.autoCompactCeilingChanged()
       if ('autoCompactIdle' in settings) ctx.manager.engine.reArmAllAutoCompact()
       if ('language' in settings) ctx.locales.languageSaved()

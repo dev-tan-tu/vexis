@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
 import { CODEX_DEFAULT_MODEL } from '@shared/codex'
+import { MUSE_DEFAULT_MODEL } from '@shared/muse'
 import { DEFAULT_MODEL, modelLabelFromRaw, type AgentEngine, type ModelId } from '@shared/protocol'
 import { useStore } from '../../store'
 import { liveSignInCard } from '../../store/sign-in-state'
@@ -20,11 +21,13 @@ export function refusalTitle(message: string): string {
 const MODEL_GONE: Record<AgentEngine, MessageKey> = {
   claude: 'thread.fail.modelGone.claude',
   codex: 'thread.fail.modelGone.codex',
-  antigravity: 'thread.fail.modelGone.antigravity'
+  antigravity: 'thread.fail.modelGone.antigravity',
+  muse: 'thread.fail.modelGone.muse'
 }
 
 export function otherModel(engine: AgentEngine, failure: SwitchFailure, current: ModelId): ModelId {
   if (engine === 'codex') return CODEX_DEFAULT_MODEL
+  if (engine === 'muse') return MUSE_DEFAULT_MODEL
   if (failure === 'model') return DEFAULT_MODEL
   return /opus|default/.test(current) ? 'sonnet' : 'opus'
 }
@@ -79,7 +82,8 @@ export function ModelSwitchCard({ id, failure, message }: { id: string; failure:
 const ENGINE_ENDED: Record<AgentEngine, MessageKey> = {
   claude: 'thread.fail.ended.claude',
   codex: 'thread.fail.ended.codex',
-  antigravity: 'thread.fail.ended.antigravity'
+  antigravity: 'thread.fail.ended.antigravity',
+  muse: 'thread.fail.ended.muse'
 }
 
 export function EngineFailureCard({ id, message }: { id: string; message: string }) {

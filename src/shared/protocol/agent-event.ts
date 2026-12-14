@@ -19,6 +19,7 @@ import type { NestingEvent } from './nesting'
 import type { FailureKind } from './notice'
 import type { ScheduleEvent } from './schedule'
 import type { NoteEvent } from './notes'
+import type { OrchestrationEvent } from './orchestration'
 import type { PluginsEvent } from './plugins'
 import type { PermissionEvent } from './permissions'
 import type { RemoteSyncEvent, RemoteSyncStatus } from './remote-sync'
@@ -137,3 +138,4 @@ export type AgentEvent =
   | ComputerUseEvent
   | ToolWindowsEvent
   | AsideEvent
+  | OrchestrationEvent

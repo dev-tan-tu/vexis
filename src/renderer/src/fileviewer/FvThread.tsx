@@ -19,7 +19,7 @@ export function FvThread({ sessionId }: { sessionId: string }): React.JSX.Elemen
         <div className="fvt-inner">
           {turns.map((it) => (
             <div key={it.id} className={`fvt-turn ${it.role === 'user' ? 'fvt-user' : 'fvt-asst'}`}>
-              <div className="fvt-role">{it.role === 'user' ? t('files.thread.you') : 'ShanFlow'}</div>
+              <div className="fvt-role">{it.role === 'user' ? t('files.thread.you') : 'Vexis'}</div>
               <div className="fvt-bubble">{it.text}</div>
             </div>
           ))}

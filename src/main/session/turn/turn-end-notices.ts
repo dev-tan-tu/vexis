@@ -1,9 +1,10 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
 import { AGY_SIGNED_OUT_MESSAGE } from '@shared/antigravity'
+import { MUSE_SIGNED_OUT_MESSAGE } from '@shared/muse'
 import { CODEX_CREDENTIALS_REJECTED_MESSAGE } from '@shared/codex'
 import { sessionEngine } from '@shared/engines'
 import type { AgentEngine, AgentEvent, Session } from '@shared/protocol'
-import { AGY_SIGN_IN_TITLE, CLAUDE_SIGNED_OUT_TITLE, CODEX_SIGN_IN_TITLE, codexSignInKind } from '@shared/sign-in-title'
+import { AGY_SIGN_IN_TITLE, CLAUDE_SIGNED_OUT_TITLE, CODEX_SIGN_IN_TITLE, MUSE_SIGN_IN_TITLE, codexSignInKind } from '@shared/sign-in-title'
 import { isAuthError } from '../../transcript'
 import type { Ports, SessionStore, TurnNotices } from '../../ports'
 import type { GateRegistry } from '../gates/gate-registry'
@@ -35,7 +36,8 @@ const FAILURE_LINE: Record<AgentEngine, (error: string, deps: TurnEndNoticeDeps)
     const kind = codexSignInKind(error, error === CODEX_CREDENTIALS_REJECTED_MESSAGE && (await deps.codexApiKeyLogin()))
     return kind ? CODEX_SIGN_IN_TITLE[kind] : error
   },
-  antigravity: async (error) => (error === AGY_SIGNED_OUT_MESSAGE ? AGY_SIGN_IN_TITLE : error)
+  antigravity: async (error) => (error === AGY_SIGNED_OUT_MESSAGE ? AGY_SIGN_IN_TITLE : error),
+  muse: async (error) => (error === MUSE_SIGNED_OUT_MESSAGE ? MUSE_SIGN_IN_TITLE : error)
 }
 
 export function subscribeTurnEndNotices(events: TurnEvents, deps: TurnEndNoticeDeps): void {

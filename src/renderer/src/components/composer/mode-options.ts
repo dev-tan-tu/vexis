@@ -43,7 +43,7 @@ const AGY_MODES: ModeOption[] = ALL_MODES.map((m) =>
   mode(m, m === 'auto' ? 'composer.mode.auto.agyDesc' : undefined, m === 'bypass' ? { danger: true } : {})
 )
 
-const ENGINE_MODES: Record<AgentEngine, ModeOption[]> = { claude: MODES, codex: CODEX_MODES, antigravity: AGY_MODES }
+const ENGINE_MODES: Record<AgentEngine, ModeOption[]> = { claude: MODES, codex: CODEX_MODES, antigravity: AGY_MODES, muse: AGY_MODES }
 
 export function modesFor(engine: AgentEngine): ModeOption[] {
   const own = capsOf(engine).modes

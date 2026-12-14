@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
-import type { AgentEngine } from '@shared/protocol'
+import type { AgentEngine, ExternalEngine } from '@shared/protocol'
 import { compactAtFor, compactFirePoint, DEFAULT_CONTEXT_WINDOW, engineFirePoint } from '@shared/protocol'
 import type { SessionUsage } from '../../store/usage-types'
 
@@ -36,7 +36,7 @@ export function contextReadout(usage: ReadoutUsage, ceiling: number, engine: Age
   }
 }
 
-function engineReadout(usage: ReadoutUsage, engine: 'codex' | 'antigravity', ceiling: number | undefined): ContextReadout {
+function engineReadout(usage: ReadoutUsage, engine: ExternalEngine, ceiling: number | undefined): ContextReadout {
   const window = Math.max(0, usage.contextWindow)
   if (window === 0) return { window, pct: 0, compactAt: 0, remaining: 0, known: false }
   const compactAt = engineFirePoint(compactAtFor(engine, ceiling, window), window) ?? window

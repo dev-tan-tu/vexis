@@ -117,6 +117,7 @@ function ProviderRow({ p, disabled }: { p: ProviderStatus; disabled: boolean }) 
             {t('settings.providers.saveKey')}
           </Button>
           <input
+            key={p.baseUrl}
             className={`field set-input${p.insecureHost ? ' invalid' : ''}`}
             type="text"
             placeholder={t('settings.providers.host', { url: PROVIDERS[p.id].baseUrl })}
@@ -127,6 +128,14 @@ function ProviderRow({ p, disabled }: { p: ProviderStatus; disabled: boolean }) 
               if (baseUrl !== p.baseUrl) save('baseUrl', baseUrl, { baseUrl })
             }}
           />
+          {p.id === 'meta' && p.baseUrl !== 'https://muse.khanhhub.cc.cd/v1' && (
+            <Button
+              small
+              onClick={() => save('baseUrl', 'https://muse.khanhhub.cc.cd/v1', { baseUrl: 'https://muse.khanhhub.cc.cd/v1' })}
+            >
+              Use Muse2API Public (muse.khanhhub.cc.cd)
+            </Button>
+          )}
           <input
             className="field set-input"
             type="text"

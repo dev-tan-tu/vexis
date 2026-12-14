@@ -1,9 +1,11 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
 import { Send, Stop } from '../icons'
+import { ComposerSnow } from './ComposerSnow'
 import { MenuPopover, menuLen } from './MenuPopover'
 import { BurnForecast } from './BurnForecast'
 import { ControlPills } from './ControlPills'
 import { TrustPill } from './TrustPill'
+import { QuotaPill } from './QuotaPill'
 import { AddMenu } from './AddMenu'
 import { RichInput } from './RichInput'
 import { PageNotesChip } from './PageNotesChip'
@@ -133,6 +135,7 @@ export function ComposerView({ cx }: { cx: ComposerVM }): React.JSX.Element {
             onMouseOver={refTip.onMouseOver}
             onMouseOut={refTip.onMouseOut}
           >
+            <ComposerSnow text={text} />
             {attach.error && <div className="img-error">{attach.error}</div>}
             {attach.images.length > 0 && (
               <div className="attachments">
@@ -216,6 +219,7 @@ export function ComposerView({ cx }: { cx: ComposerVM }): React.JSX.Element {
 
               <ControlPills pillMenu={pillMenu} setPillMenu={setPillMenu} />
               <div className="spacer" />
+              <QuotaPill />
               <TrustPill pillMenu={pillMenu} setPillMenu={setPillMenu} />
               <SendSeat newSession={newSession} running={localRunning} empty={nothingToSend || attach.staging} onSend={onSend} onStop={onStop} />
             </div>

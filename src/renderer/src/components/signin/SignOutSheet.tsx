@@ -17,7 +17,7 @@ const SHARED: Record<SignOutEngine, string> = textRecord({
 
 export function SignOutSheet() {
   const target = useStore((s) => s.signIn)
-  if (!target || target.engine === 'antigravity' || !target.signOut) return null
+  if (!target || target.engine === 'antigravity' || target.engine === 'muse' || !target.signOut) return null
   return <SignOut engine={target.engine} />
 }
 

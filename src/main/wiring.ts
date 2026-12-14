@@ -44,6 +44,7 @@ import { ElectronToolWindowHost } from './windows/electron-tool-window-host'
 import { wireTerminalWindowKeys } from './windows/terminal-window-keys'
 import { JsonToolWindowFrames } from './store/tool-window-frames'
 import { wireEngines } from './wiring-engines'
+import type { EngineRegistry } from './engine/registry'
 import {
   discoverSessions,
   moveTranscript,
@@ -112,6 +113,7 @@ export type AppPorts = Ports & {
   machine: MachineIdentity
   analytics: AnalyticsPorts
   systemLanguages: SystemLanguages
+  engineRegistry: EngineRegistry
 }
 
 export function defaultPorts(resolveEnv: () => Promise<NodeJS.ProcessEnv>): AppPorts {
@@ -153,7 +155,8 @@ export function defaultPorts(resolveEnv: () => Promise<NodeJS.ProcessEnv>): AppP
   const appTools = new AppMcpHost()
   const planUsage = new PlanUsageMemory()
   const providerKeys = createProviderKeys()
-  const engines = wireEngines({ stores, appTools, claudeTranscripts, planUsage, resolveEnv })
+  const projectConfig = projectConfigPort({ mcpCli: runClaudeMcpCli, sandbox: readSandboxSources })
+  const engines = wireEngines({ stores, appTools, claudeTranscripts, planUsage, projectConfig, resolveEnv, providerKeys })
   const machine = new PlatformMachineIdentity(app.getPath('userData'))
   return {
     sessionStore: stores.sessions,
@@ -218,7 +221,7 @@ export function defaultPorts(resolveEnv: () => Promise<NodeJS.ProcessEnv>): AppP
     staging: createStagingService(join(app.getPath('userData'), 'attachments')),
     presence: { runningAgentSessionIds, sessionsDir: SESSIONS_DIR },
     files: { listPalette, searchFiles, listDir, filterFiles, skillNames, userSkills },
-    projectConfig: projectConfigPort({ mcpCli: runClaudeMcpCli, sandbox: readSandboxSources }),
+    projectConfig,
     pty: createNodePtyAdapter({ integrationDir: join(app.getPath('userData'), 'shell-integration') }),
     bashRules: new SettingsBashRules(process.env.CLAUDE_CONFIG_DIR ?? join(app.getPath('home'), '.claude')),
     ...computerPorts(),
@@ -226,7 +229,8 @@ export function defaultPorts(resolveEnv: () => Promise<NodeJS.ProcessEnv>): AppP
     providers: createProviderManager(stores.settings, providerKeys),
     machine,
     analytics: analyticsAdapters(app.getPath('userData'), __API_URL__, machine),
-    systemLanguages: electronSystemLanguages
+    systemLanguages: electronSystemLanguages,
+    engineRegistry: engines.registry
   }
 }
 

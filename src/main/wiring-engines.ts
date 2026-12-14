@@ -1,7 +1,9 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
 import { app, net } from 'electron'
 import { join } from 'node:path'
-import type { AgentTurns, AppToolHost, Ports, TranscriptStore } from './ports'
+import { PROVIDERS, effectiveBaseUrl } from '@shared/providers'
+import type { ProviderKeyStore } from './provider/keys'
+import type { AgentTurns, AppToolHost, Ports, ProjectConfigService, TranscriptStore } from './ports'
 import type { Stores } from './store/store'
 import {
   startTurn,
@@ -25,11 +27,14 @@ import {
   codexLoginStamp
 } from './codex-adapter'
 import { AntigravityEngine } from './antigravity-adapter'
+import { MuseEngine } from './muse-adapter'
 import { codexTurnWorkStore } from './codex-turn-work'
 import { routeStartTurn, claudeOnlyRevive, claudeOnlyAsideFork } from './engine/turn-hinge'
 import { EngineTranscripts } from './engine/engine-transcripts'
 import { EngineSubAgents } from './engine/engine-subagents'
 import { CarryRouter } from './engine/carry-router'
+import { EngineRegistry } from './engine/registry'
+import { AcpEngineMcpRoster } from './mcp/acp-mcp-roster'
 import { recordSubAgentMessage, getSubAgentRuns, getSubAgentMeta, deleteSubAgentRuns } from './subagents'
 import { getInterruptedPartials } from './interrupted'
 import { getAnsweredQuestions } from './answered-questions'
@@ -40,7 +45,9 @@ export interface EngineWiringDeps {
   appTools: AppToolHost
   claudeTranscripts: TranscriptStore
   planUsage: PlanUsageMemory
+  projectConfig: Pick<ProjectConfigService, 'listMcpServerConfigs'>
   resolveEnv: () => Promise<NodeJS.ProcessEnv>
+  providerKeys?: ProviderKeyStore | undefined
 }
 
 export type EnginePorts = Pick<
@@ -50,6 +57,8 @@ export type EnginePorts = Pick<
   | 'carry'
   | 'codexEngine'
   | 'antigravityEngine'
+  | 'museEngine'
+  | 'externalEngines'
   | 'crossAgents'
   | 'usageTurns'
   | 'mcpRosters'
@@ -57,8 +66,8 @@ export type EnginePorts = Pick<
   | 'enginePlugins'
 >
 
-export function wireEngines(deps: EngineWiringDeps): { turns: AgentTurns; ports: EnginePorts } {
-  const { stores, appTools, claudeTranscripts } = deps
+export function wireEngines(deps: EngineWiringDeps): { turns: AgentTurns; ports: EnginePorts; registry: EngineRegistry } {
+  const { stores, appTools, claudeTranscripts, projectConfig } = deps
   const claudeRuns = { planUsage: deps.planUsage }
   const codex = new CodexEngine({
     clientInfo: { name: codexClientName(!app.isPackaged), title: app.getName(), version: app.getVersion() },
@@ -80,51 +89,128 @@ export function wireEngines(deps: EngineWiringDeps): { turns: AgentTurns; ports:
     appTools,
     guidedThreads: stores.guidedCodexThreads
   })
-  const agyEnv: NodeJS.ProcessEnv = { ...process.env }
-  void deps.resolveEnv().then((env) => Object.assign(agyEnv, env))
+
+  const sharedEnv: NodeJS.ProcessEnv = {
+    ...process.env,
+    SHANFLOW_WORKTREE_SANDBOX: stores.settings.getSettings().worktreeSandboxEnabled ? '1' : '0'
+  }
+  void deps.resolveEnv().then((env) => {
+    Object.assign(sharedEnv, env)
+    sharedEnv.SHANFLOW_WORKTREE_SANDBOX = stores.settings.getSettings().worktreeSandboxEnabled ? '1' : '0'
+  })
+
+  const agyMcp = new AcpEngineMcpRoster({ engine: 'antigravity', projectConfig })
   const agy = new AntigravityEngine({
     userData: app.getPath('userData'),
     packaged: app.isPackaged,
     appVersion: app.getVersion(),
-    env: agyEnv,
+    env: sharedEnv,
     appTools,
+    extraMcpServers: (cwd) => agyMcp.specsFor(cwd),
     answeredQuestions: getAnsweredQuestions
   })
+
+  const museMcp = new AcpEngineMcpRoster({ engine: 'muse', projectConfig })
+  const muse = new MuseEngine({
+    userData: app.getPath('userData'),
+    packaged: app.isPackaged,
+    appVersion: app.getVersion(),
+    env: sharedEnv,
+    appTools,
+    binarySetting: () => stores.settings.getSettings().museBinaryPath,
+    proxySetting: () => stores.settings.getSettings().museProxyUrl,
+    proxyTokenSetting: () => stores.settings.getSettings().museProxyToken,
+    profileSetting: () => stores.settings.getSettings().museProfile,
+    muse2apiSetting: () => {
+      const meta = stores.settings.getSettings().providers?.meta
+      const apiKey = deps.providerKeys?.get('meta')
+      if (!meta?.enabled || !apiKey) return undefined
+      return { baseUrl: effectiveBaseUrl(PROVIDERS.meta, meta), apiKey }
+    },
+    extraMcpServers: (cwd) => museMcp.specsFor(cwd),
+    answeredQuestions: getAnsweredQuestions
+  })
+
+  const registry = new EngineRegistry()
+    .register({
+      engine: 'codex',
+      port: codex,
+      startTurn: codex.startTurn.bind(codex),
+      transcripts: codex.transcripts,
+      subagents: codex.transcripts,
+      crossAgent: codex,
+      usageTurns: codexTurnWorkStore,
+      mcpRoster: new CodexEngineMcpRoster(
+        codex.mcp,
+        new CodexMcpSignIn({ rpc: () => codex.rpc(), opener: electronUrlOpener, refreshApps: () => codex.mcp.refreshApps() })
+      ),
+      palette: new CodexPalette(() => codex.rpc()),
+      plugins: new CodexPlugins(() => codex.rpc(), () => codex.mcp.heldApps())
+    })
+    .register({
+      engine: 'antigravity',
+      port: agy,
+      startTurn: agy.startTurn.bind(agy),
+      transcripts: agy.transcripts,
+      subagents: agy.transcripts,
+      crossAgent: agy,
+      usageTurns: agy.records,
+      mcpRoster: agyMcp,
+      palette: agy.palette,
+      plugins: agy.plugins,
+      sessionPid: (sessionId) => agy.sessionPid(sessionId)
+    })
+    .register({
+      engine: 'muse',
+      port: muse,
+      startTurn: muse.startTurn.bind(muse),
+      transcripts: muse.transcripts,
+      subagents: muse.transcripts,
+      crossAgent: muse,
+      usageTurns: muse.records,
+      mcpRoster: museMcp,
+      palette: muse.palette,
+      plugins: muse.plugins,
+      sessionPid: (sessionId) => muse.sessionPid(sessionId)
+    })
+
   const turns: AgentTurns = {
-    startTurn: routeStartTurn((p) => startTurn(p, claudeRuns), codex.startTurn.bind(codex), { antigravity: agy.startTurn.bind(agy) }),
+    startTurn: routeStartTurn((p) => startTurn(p, claudeRuns), codex.startTurn.bind(codex), {
+      antigravity: agy.startTurn.bind(agy),
+      muse: muse.startTurn.bind(muse)
+    }),
     reviveRun: claudeOnlyRevive((p) => reviveRun(p, claudeRuns)),
     openAsideFork: claudeOnlyAsideFork(openAsideFork)
   }
-  const transcripts = new EngineTranscripts(claudeTranscripts, codex.transcripts, { antigravity: agy.transcripts })
+
+  const transcripts = new EngineTranscripts(claudeTranscripts, codex.transcripts, {
+    antigravity: agy.transcripts,
+    muse: muse.transcripts
+  })
+
   const ports: EnginePorts = {
     transcripts,
     subagents: new EngineSubAgents(
       { record: recordSubAgentMessage, getRuns: getSubAgentRuns, getMeta: getSubAgentMeta, delete: deleteSubAgentRuns },
-      codex.transcripts
+      codex.transcripts,
+      { antigravity: agy.transcripts, muse: muse.transcripts }
     ),
     carry: new CarryRouter({
       history: transcripts,
       claude: claudeTranscripts,
       codex: new CodexSessionImport(() => codex.rpc()),
       seedClaude: seedCarriedSession,
-      external: (e) => ({ codex: ports.codexEngine, antigravity: ports.antigravityEngine })[e]
+      external: (e) => registry.get(e)?.port
     }),
     codexEngine: codex,
     antigravityEngine: agy,
-    crossAgents: { claude: claudeCrossAgents, codex, antigravity: agy },
-    usageTurns: { codex: codexTurnWorkStore, antigravity: agy.records },
-    mcpRosters: {
-      codex: new CodexEngineMcpRoster(
-        codex.mcp,
-        new CodexMcpSignIn({ rpc: () => codex.rpc(), opener: electronUrlOpener, refreshApps: () => codex.mcp.refreshApps() })
-      )
-    },
-    enginePalette: { codex: new CodexPalette(() => codex.rpc()), antigravity: agy.palette },
-    enginePlugins: {
-      claude: new ClaudePlugins(),
-      codex: new CodexPlugins(() => codex.rpc(), () => codex.mcp.heldApps()),
-      antigravity: agy.plugins
-    }
+    museEngine: muse,
+    externalEngines: registry.portsMap(),
+    crossAgents: registry.crossAgentRunners(claudeCrossAgents),
+    usageTurns: registry.usageTurnSources(),
+    mcpRosters: registry.mcpRosters(),
+    enginePalette: registry.palettes(),
+    enginePlugins: registry.plugins(new ClaudePlugins())
   }
-  return { turns, ports }
+  return { turns, ports, registry }
 }

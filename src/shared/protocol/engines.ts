@@ -12,7 +12,7 @@ export type EngineState = 'ready' | 'unknown' | 'signed-out' | 'rejected' | 'mis
 
 export type EngineRecheck = 'read' | 'restart'
 
-export type EngineAccountKind = 'chatgpt' | 'apiKey' | 'bedrock' | 'provider' | 'google'
+export type EngineAccountKind = 'chatgpt' | 'apiKey' | 'bedrock' | 'provider' | 'google' | 'meta'
 
 export type EngineBinarySource = 'env' | 'setting' | 'codex-app' | 'path' | 'managed' | 'bundled' | 'updated'
 
@@ -121,10 +121,15 @@ export const CLAUDE_SIGN_IN_TERMINAL = 'claude-sign-in'
 export const CLAUDE_INSTALL_FAILED = 3
 export const AGY_SIGN_IN_TERMINAL = 'agy-sign-in'
 export const AGY_INSTALL_FAILED = 3
+export const MUSE_SIGN_IN_TERMINAL = 'muse-sign-in'
+export const MUSE_INSTALL_FAILED = 3
 export const isSignInTerminal = (terminalId: string): boolean =>
-  terminalId.startsWith(CLAUDE_SIGN_IN_TERMINAL) || terminalId.startsWith(AGY_SIGN_IN_TERMINAL)
+  terminalId.startsWith(CLAUDE_SIGN_IN_TERMINAL) ||
+  terminalId.startsWith(AGY_SIGN_IN_TERMINAL) ||
+  terminalId.startsWith(MUSE_SIGN_IN_TERMINAL)
 export const SIGN_IN_GRID = { cols: 80, rows: 10 } as const
-export type AgyTerminalRun = 'login' | 'verify' | 'logout'
+export type EngineTerminalRun = 'login' | 'verify' | 'logout'
+export type AgyTerminalRun = EngineTerminalRun
 
 export interface EngineApi {
   getEngineAuth(engine: ExternalEngine, recheck?: EngineRecheck): Promise<EngineAuth>
@@ -146,7 +151,8 @@ export interface EngineApi {
   clearEngineBinary(engine: ExternalEngine): Promise<EngineAuth>
   downloadEngine(engine: ExternalEngine): Promise<EngineAuth>
   cancelEngineDownload(engine: ExternalEngine): Promise<void>
-  startAgySignInTerminal(grid: { cols: number; rows: number }, run?: AgyTerminalRun, projectId?: string): Promise<OpenTerminalResult>
+  startAgySignInTerminal(grid: { cols: number; rows: number }, run?: EngineTerminalRun, projectId?: string): Promise<OpenTerminalResult>
+  startEngineSignInTerminal(engine: ExternalEngine, grid: { cols: number; rows: number }, run?: EngineTerminalRun, projectId?: string): Promise<OpenTerminalResult>
   getEngineLimits(engine: ExternalEngine): Promise<EngineLimits | null>
   getEngineLimitHistory(engine: ExternalEngine): Promise<PlanUsageSample[]>
   approveAutoDenial(sessionId: string, denialId: string): Promise<AutoDenialApproval>

@@ -69,7 +69,7 @@ export type GroupResult =
 
 export type AssignResult = { ok: true } | { ok: false; reason: GroupRejectReason }
 
-export type AgentEngine = 'claude' | 'codex' | 'antigravity'
+export type AgentEngine = 'claude' | 'codex' | 'antigravity' | 'muse'
 
 export type EngineScope = string | { engine: AgentEngine; projectId: string }
 
