@@ -33,6 +33,22 @@ Vexis runs **Claude Code**, **OpenAI Codex**, **Google Antigravity**, and **Muse
 
 Your code, prompts, and credentials go directly to the provider you choose (Anthropic, OpenAI, Google, or your configured Muse / Muse2API endpoint), exactly as when running their CLIs directly. Vexis does not proxy your code, prompts, file names, or paths through any third-party Vexis or ShanFlow server.
 
+## Setup Muse AI (via Muse2API)
+
+The recommended way to use **Muse AI** in Vexis (chat, coding, image & video generation with inline share-link playback, and no desktop VPN required) is through **[Muse2API](https://github.com/www222fff/muse2api)**:
+
+1. **Install the `muse` CLI** on your machine (or open **Settings ⚙️ → Muse → Copy install cmd** inside Vexis).
+2. **Prepare your Muse2API Base URL & API Key (`m2a-...`):**
+   - **Self-hosted (`www222fff/muse2api`):** Run `muse2api` on your machine, VPS, or Android LinuxBox. On first launch it auto-generates an API key (`m2a-...`) in `<MUSE2API_DATA_DIR>/api_key` (or you can set your own via `MUSE2API_API_KEY` in `.env` / `config.env`). Open `http://<host>:<port>/admin` with that key to sign in your Muse web accounts into the pool.
+   - **Shared server:** Ask your server admin for the Muse2API `/v1` Base URL and API key.
+3. **Connect Muse2API in Vexis:**
+   - Open **Settings ⚙️ → Claude → Model Providers → Meta Model API**.
+   - Toggle **Enable Meta Model API** on.
+   - **Base URL:** enter your Muse2API endpoint ending in `/v1` (for example, `https://your-muse2api-domain/v1` or `http://127.0.0.1:18610/v1`).
+   - **API Key:** paste your `m2a-...` key and click **Save key** (stored encrypted in your OS Keychain).
+   - **Models:** keep `muse-spark-1.3, muse-spark-1.2, muse-ember` (or customize as needed).
+4. **Start using Muse:** Click **+ New session → Muse**. Vexis automatically bridges the native `muse acp` harness to your Muse2API server, renders generated images and videos inline without bloating local disk, and displays live pool health in the composer **Quota** pill.
+
 ## Building from source
 
 Requires **Node.js 20.19+** and at least one supported engine CLI installed and signed in (Claude Code, Codex, Google `agy`, or Muse).
