@@ -19,6 +19,10 @@ import { logger } from '../platform/logger'
 
 registerDemoScheme()
 
+if (process.platform === 'darwin' && process.env.VEXIS_USE_OS_KEYCHAIN !== '1') {
+  app.commandLine.appendSwitch('use-mock-keychain')
+}
+
 const plog = logger('process')
 process.on('uncaughtException', (err) => plog.error('uncaughtException', err))
 process.on('unhandledRejection', (reason) => plog.error('unhandledRejection', reason))

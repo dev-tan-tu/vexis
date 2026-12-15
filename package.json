@@ -1,6 +1,6 @@
 {
   "name": "claude-code-ui",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Cross-platform (macOS + Windows) desktop app for the Claude Code agent — claude.ai Code-tab experience",
   "main": "./out/main/index.cjs",
   "author": "Mai Hữu Lợi",

@@ -27,7 +27,8 @@ interface StoredCredentials {
 export async function readOauthToken(): Promise<OauthRead> {
   const fromEnv = process.env.CLAUDE_CODE_OAUTH_TOKEN
   if (fromEnv) return ok(fromEnv)
-  const raw = (await readKeychain()) ?? (await readCredentialsFile())
+  const fromFile = await readCredentialsFile()
+  const raw = fromFile ?? (process.env.VEXIS_USE_OS_KEYCHAIN === '1' ? await readKeychain() : undefined)
   if (!raw) return { ok: false, stale: false }
   return parseCredentials(raw)
 }
