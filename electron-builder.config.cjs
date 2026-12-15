@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
 const { ARCH_NAMES, beforePack: archGuard } = require('./scripts/bytecode-arch-guard.cjs')
 const { bundleCodex } = require('./scripts/codex-bundle.cjs')
+const { afterAllArtifactBuild } = require('./scripts/notarize-dmg.cjs')
 
 async function beforePack(context) {
   await archGuard(context)
@@ -27,6 +28,7 @@ module.exports = {
   appId,
   productName,
   beforePack,
+  afterAllArtifactBuild,
   directories: {
     output: `release/${flavor}`
   },
@@ -52,6 +54,8 @@ module.exports = {
     icon: 'build/icon.icns',
     target: ['dmg', 'zip', 'dir'],
     hardenedRuntime: true,
+    timestamp: 'http://timestamp.apple.com/ts01',
+    notarize: process.env.VEXIS_SKIP_NOTARIZE !== '1',
     entitlements: 'build/entitlements.mac.plist',
     entitlementsInherit: 'build/entitlements.mac.inherit.plist',
     signIgnore: ['claude-agent-sdk-darwin-[^/]+/claude$'],
