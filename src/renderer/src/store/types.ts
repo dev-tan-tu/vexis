@@ -83,7 +83,7 @@ export type {
 export type { AsideEntry, Aside, AsideQuote, AsidePage, AsideState, AsideReveal } from './aside-types'
 export type { SessionUsage, Forecast } from './usage-types'
 
-export type View = 'firstrun' | 'new' | 'history' | 'session' | 'dashboard' | 'usage' | 'files' | 'schedules' | 'inbox' | 'remote'
+export type View = 'firstrun' | 'new' | 'history' | 'session' | 'dashboard' | 'usage' | 'files' | 'schedules' | 'inbox' | 'remote' | 'plugins' | 'plugin-app'
 
 export const MAGNIFY_SIZES = [18, 21, 24, 28]
 

@@ -1,5 +1,8 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
-import type { EngineSkill, PluginCatalog, PluginInstalled, PluginPart, PluginPartKind, PluginRoster, PluginView } from '@shared/protocol'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { extname, join } from 'node:path'
+import type { EngineSkill, PluginCatalog, PluginInstalled, PluginMarketplace, PluginOffer, PluginPart, PluginPartKind, PluginRoster, PluginView } from '@shared/protocol'
 import type { EnginePlugins } from '../../ports'
 import type { SpawnedAgy } from './process'
 import { runAgyCommand } from './usage'
@@ -21,8 +24,75 @@ export interface AgyPluginEntry {
   name: string
   enabled: boolean
   version?: string
+  source?: string
+  title?: string
+  description?: string
+  iconDataUrl?: string
+  suggestedPrompts?: string[]
   skills: Array<{ name: string; description?: string }>
   parts: PluginPart[]
+}
+
+const iconDataCache = new Map<string, string | null>()
+
+function readPluginManifestMeta(pluginPath: string): {
+  title?: string
+  description?: string
+  iconDataUrl?: string
+  suggestedPrompts?: string[]
+} {
+  try {
+    const manifestFile = join(pluginPath, 'plugin.json')
+    if (!existsSync(manifestFile)) return {}
+    const parsed = JSON.parse(readFileSync(manifestFile, 'utf8')) as {
+      displayName?: unknown
+      description?: unknown
+      logo?: unknown
+      suggestedPrompts?: unknown
+    }
+    const title = typeof parsed.displayName === 'string' && parsed.displayName.trim() ? parsed.displayName.trim() : undefined
+    const description =
+      typeof parsed.description === 'string' && parsed.description.trim() ? parsed.description.trim() : undefined
+    const suggestedPrompts = Array.isArray(parsed.suggestedPrompts)
+      ? parsed.suggestedPrompts.filter((p): p is string => typeof p === 'string' && p.trim().length > 0).slice(0, 4)
+      : undefined
+    let iconDataUrl: string | undefined
+    if (typeof parsed.logo === 'string' && parsed.logo.trim()) {
+      const logoPath = join(pluginPath, parsed.logo.trim())
+      if (iconDataCache.has(logoPath)) {
+        iconDataUrl = iconDataCache.get(logoPath) ?? undefined
+      } else if (existsSync(logoPath)) {
+        try {
+          const st = statSync(logoPath)
+          if (st.size > 0 && st.size <= 256 * 1024) {
+            const ext = extname(logoPath).toLowerCase()
+            const mime =
+              ext === '.svg'
+                ? 'image/svg+xml'
+                : ext === '.jpg' || ext === '.jpeg'
+                  ? 'image/jpeg'
+                  : ext === '.webp'
+                    ? 'image/webp'
+                    : 'image/png'
+            iconDataUrl = `data:${mime};base64,${readFileSync(logoPath).toString('base64')}`
+            iconDataCache.set(logoPath, iconDataUrl)
+          } else {
+            iconDataCache.set(logoPath, null)
+          }
+        } catch {
+          iconDataCache.set(logoPath, null)
+        }
+      }
+    }
+    return {
+      ...(title ? { title } : {}),
+      ...(description ? { description } : {}),
+      ...(iconDataUrl ? { iconDataUrl } : {}),
+      ...(suggestedPrompts?.length ? { suggestedPrompts } : {})
+    }
+  } catch {
+    return {}
+  }
 }
 
 type Named = { name: string; description?: string }
@@ -66,15 +136,32 @@ export function parseAgyPlugins(stdout: string): AgyPluginEntry[] {
     const e = (item ?? {}) as Record<string, unknown>
     if (typeof e.name !== 'string') return []
     const parts = PART_KEYS.flatMap(([key, kind]) => namesOf(e[key]).map((n): PluginPart => ({ kind, ...n })))
-    return [{ name: e.name, enabled: e.enabled !== false, ...(typeof e.version === 'string' ? { version: e.version } : {}), skills: namesOf(e.skills), parts }]
+    const meta = typeof e.path === 'string' && e.path.trim() ? readPluginManifestMeta(e.path.trim()) : {}
+    const source = typeof e.source === 'string' && e.source.trim() ? e.source.trim() : undefined
+    return [
+      {
+        name: e.name,
+        enabled: e.enabled !== false,
+        ...(typeof e.version === 'string' ? { version: e.version } : {}),
+        ...(source ? { source } : {}),
+        ...meta,
+        skills: namesOf(e.skills),
+        parts
+      }
+    ]
   })
 }
 
 const viewOf = (e: AgyPluginEntry): PluginView => ({
   id: e.name,
   name: e.name,
-  marketplace: MARKETPLACE,
+  marketplace: e.source || MARKETPLACE,
+  ...(e.title ? { title: e.title } : {}),
+  ...(e.description ? { description: e.description } : {}),
   ...(e.version ? { version: e.version } : {}),
+  ...(e.source ? { source: e.source } : {}),
+  ...(e.iconDataUrl ? { iconDataUrl: e.iconDataUrl } : {}),
+  ...(e.suggestedPrompts?.length ? { suggestedPrompts: e.suggestedPrompts } : {}),
   enabled: e.enabled,
   parts: e.parts
 })
@@ -98,12 +185,65 @@ export class AgyPlugins implements EnginePlugins {
     return {
       engine: 'antigravity',
       marketplaces: list.length ? [{ name: MARKETPLACE, plugins: list.map(viewOf) }] : [],
-      capabilities: { hookTrust: false, catalog: false }
+      capabilities: { hookTrust: false }
     }
   }
 
-  public catalog(): Promise<PluginCatalog> {
-    return Promise.resolve({ engine: 'antigravity', marketplaces: [] })
+  public async catalog(cwd: string): Promise<PluginCatalog> {
+    const installed = await this.list(cwd).catch((): AgyPluginEntry[] => [])
+    const installedNames = new Set(installed.map((p) => p.name))
+    const mpRoot = join(homedir(), '.gemini', 'antigravity', 'cache', 'marketplaces')
+    const marketplaces: Array<PluginMarketplace<PluginOffer>> = []
+    if (existsSync(mpRoot)) {
+      try {
+        for (const dir of readdirSync(mpRoot, { withFileTypes: true })) {
+          if (!dir.isDirectory()) continue
+          const file = join(mpRoot, dir.name, 'marketplace.json')
+          if (!existsSync(file)) continue
+          try {
+            const parsed = JSON.parse(readFileSync(file, 'utf8')) as {
+              name?: string
+              plugins?: Array<{
+                name?: string
+                displayName?: string
+                version?: string
+                description?: string
+                logo?: string
+              }>
+            }
+            const mpName = parsed.name?.trim() || dir.name
+            const offers: PluginOffer[] = (parsed.plugins ?? [])
+              .filter((p): p is { name: string; displayName?: string; version?: string; description?: string; logo?: string } =>
+                typeof p?.name === 'string' && p.name.trim().length > 0
+              )
+              .map((p) => ({
+                id: `${p.name}@${mpName}`,
+                name: p.name,
+                marketplace: mpName,
+                ...(p.displayName ? { title: p.displayName } : {}),
+                ...(p.description ? { description: p.description } : {}),
+                ...(p.version ? { version: p.version } : {}),
+                ...(p.logo && /^https?:\/\//i.test(p.logo) ? { iconUrl: p.logo } : {}),
+                installed: installedNames.has(p.name)
+              }))
+            if (offers.length) {
+              const title =
+                mpName === 'antigravity-plugins-official'
+                  ? 'Antigravity Official'
+                  : mpName === 'antigravity-plugins-partners'
+                    ? 'Antigravity Partners'
+                    : mpName
+              marketplaces.push({ name: mpName, title, plugins: offers })
+            }
+          } catch {
+            /* skip malformed marketplace.json */
+          }
+        }
+      } catch {
+        /* ignore */
+      }
+    }
+    return { engine: 'antigravity', marketplaces }
   }
 
   public setEnabled(cwd: string, id: string, enabled: boolean): Promise<void> {

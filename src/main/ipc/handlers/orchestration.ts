@@ -8,7 +8,10 @@ import { formatPickedElementPrompt, VISUAL_PICKER_SCRIPT } from '../../browser/v
 import { inspectProjectRules, syncProjectRules } from '../../platform/rules-sync'
 import { buildEngineCostDashboard, type EngineDashboardSample } from '../../analytics/engine-cost-dashboard'
 import { checkLiveQuotas, resetMusePoolCooldowns } from '../../analytics/quota-checker'
+import { PluginAppHost } from '../../mcp/plugin-app-host'
 import { limitFeed } from '../../ports'
+
+const pluginAppHost = new PluginAppHost()
 import { effectiveBaseUrl, PROVIDERS } from '@shared/providers'
 import type { HandlerContext, HandlersFor } from '../handler-context'
 
@@ -191,6 +194,10 @@ export function orchestrationHandlers(ctx: HandlerContext): HandlersFor<Orchestr
       const museBase = meta?.enabled ? effectiveBaseUrl(PROVIDERS.meta, meta) : undefined
       const museKey = ctx.providers.getKey('meta') ?? ''
       return resetMusePoolCooldowns(museBase ?? '', museKey)
-    }
+    },
+    listPluginUiApps: async () => pluginAppHost.listApps(),
+    openPluginUiApp: async (pluginId: string) => pluginAppHost.openApp(pluginId),
+    callPluginUiTool: async (pluginId: string, name: string, args: Record<string, unknown>) =>
+      pluginAppHost.callTool(pluginId, name, args)
   }
 }

@@ -41,25 +41,25 @@ function edgeWeight(i: number, bins: number): number {
 function ridgeCap(i: number, bins: number): number {
   const t = i / (bins - 1)
   const organic =
-    3.1 +
-    0.85 * Math.sin(t * Math.PI * 9.3 + 0.5) +
-    0.55 * Math.cos(t * Math.PI * 23.7 + 1.2) +
-    0.35 * Math.sin(t * Math.PI * 51.0 + 2.4)
-  return Math.max(1.2, organic) * edgeWeight(i, bins)
+    7.8 +
+    2.1 * Math.sin(t * Math.PI * 8.5 + 0.5) +
+    1.35 * Math.cos(t * Math.PI * 21.3 + 1.2) +
+    0.75 * Math.sin(t * Math.PI * 47.0 + 2.4)
+  return Math.max(2.6, organic) * edgeWeight(i, bins)
 }
 
 function makeFlake(width: number, randomY: boolean): Flake {
-  const r = 0.45 + Math.random() * 0.7
+  const r = 0.85 + Math.random() * 1.45
   return {
     x: CORNER_INSET * 0.4 + Math.random() * Math.max(40, width - CORNER_INSET * 0.8),
-    y: randomY ? Math.random() * (RIDGE_BASE_Y - 6) : -3 - Math.random() * 28,
+    y: randomY ? Math.random() * (RIDGE_BASE_Y - 6) : -4 - Math.random() * 28,
     r,
-    vy: 7 + r * 9 + Math.random() * 5,
-    vx: (Math.random() - 0.5) * 4,
+    vy: 8 + r * 8.5 + Math.random() * 6,
+    vx: (Math.random() - 0.5) * 5,
     phase: Math.random() * Math.PI * 2,
-    sway: 3.5 + Math.random() * 4.5,
-    alpha: 0.16 + Math.random() * 0.58,
-    cool: Math.random() > 0.55
+    sway: 4.5 + Math.random() * 5.5,
+    alpha: 0.34 + Math.random() * 0.62,
+    cool: Math.random() > 0.45
   }
 }
 
@@ -108,9 +108,9 @@ export function ComposerSnow({ text }: { text: string }): React.JSX.Element {
       const next = new Float32Array(bins)
       const grain = new Float32Array(bins)
       for (let i = 0; i < bins; i++) {
-        grain[i] = (Math.random() - 0.5) * 0.55
+        grain[i] = (Math.random() - 0.5) * 0.75
         if (prefill) {
-          next[i] = ridgeCap(i, bins) * 0.72
+          next[i] = ridgeCap(i, bins) * 0.86
         }
       }
       microGrain = grain
@@ -124,8 +124,8 @@ export function ComposerSnow({ text }: { text: string }): React.JSX.Element {
       dpr = nextDpr
       canvas.width = Math.round(width * dpr)
       canvas.height = Math.round(SKY_H * dpr)
-      ridge = initRidge(width, reducedMotion)
-      const count = Math.min(40, Math.max(20, Math.round(width / 20)))
+      ridge = initRidge(width, true)
+      const count = Math.min(76, Math.max(36, Math.round(width / 11)))
       flakes = Array.from({ length: count }, () => makeFlake(width, true))
       puffs = []
     }

@@ -83,7 +83,16 @@ export function SessionRow({
       tabIndex={-1}
       onKeyDown={rowKeys({ rename: () => setEditing(true), menu: openMenu })}
       onClick={(e) => {
-        if (editing || selectClick(e, session, nest?.role === 'child')) return
+        if (editing) return
+        if (e.altKey) {
+          e.preventDefault()
+          e.stopPropagation()
+          endSelection()
+          log('session-split', { sessionId: session.id })
+          useStore.getState().openSessionInSplit(session.id)
+          return
+        }
+        if (selectClick(e, session, nest?.role === 'child')) return
         endSelection()
         log('session-select', { sessionId: session.id })
         void useStore.getState().openSession(session.id)

@@ -24,6 +24,19 @@ export function endSessionDrag(): void {
 export const ownSessionDrag = (e: React.DragEvent, projectId: ProjectId, place = MAIN_CHECKOUT): boolean =>
   e.dataTransfer.types.includes(SESSION_MIME) && dragFrom === projectId && dragPlace === place
 
+export const hasSessionDrag = (e: React.DragEvent): boolean => e.dataTransfer.types.includes(SESSION_MIME)
+
+export function readDraggedSessionId(e: React.DragEvent): string | null {
+  try {
+    const raw = e.dataTransfer.getData(SESSION_MIME)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as { id?: unknown }
+    return typeof parsed.id === 'string' && parsed.id ? parsed.id : null
+  } catch {
+    return null
+  }
+}
+
 const asList = <T>(x: T | readonly T[]): readonly T[] => (Array.isArray(x) ? (x as readonly T[]) : [x as T])
 
 export function dropOrder(

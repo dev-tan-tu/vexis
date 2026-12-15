@@ -368,4 +368,8 @@ export interface OrchestrationApi {
   // Live Multi-Engine Quota Checker
   checkLiveQuotas(): Promise<LiveQuotaSnapshotView>
   resetMusePoolCooldowns(): Promise<{ ok: boolean; resetCount: number; error?: string }>
+  // Plugin MCP App UI Panels (e.g., Gemini App Bridge)
+  listPluginUiApps(): Promise<Array<{ pluginId: string; title: string; description?: string | undefined; iconDataUrl?: string | undefined; serverName: string }>>
+  openPluginUiApp(pluginId: string): Promise<{ pluginId: string; title: string; resourceUri: string; url: string; html: string; initialTool?: string | undefined }>
+  callPluginUiTool(pluginId: string, name: string, args: Record<string, unknown>): Promise<unknown>
 }

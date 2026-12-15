@@ -14,6 +14,26 @@ import type { EventHandlers, Slice } from './kit'
 import { bestEffort } from '../best-effort'
 
 const api = window.api
+const PINNED_STORAGE_KEY = 'vexis.pinnedSessions'
+
+function loadPinnedSessionIds(): string[] {
+  try {
+    const raw = localStorage.getItem(PINNED_STORAGE_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : []
+  } catch {
+    return []
+  }
+}
+
+function savePinnedSessionIds(ids: string[]): void {
+  try {
+    localStorage.setItem(PINNED_STORAGE_KEY, JSON.stringify(ids))
+  } catch {
+    /* ignore */
+  }
+}
 
 export interface OrchestrationSlice {
   actionInbox: ActionInboxSnapshot | null
@@ -27,9 +47,30 @@ export interface OrchestrationSlice {
   sandboxAvailability: SandboxAvailability | null
   hibernatedSessions: Record<string, number>
   sessionLastVisited: Record<string, number>
+  pinnedSessionIds: string[]
+  splitSessionIds: string[]
+  activePluginAppId: string | null
+  pluginUiApps: Array<{
+    pluginId: string
+    title: string
+    description?: string | undefined
+    iconDataUrl?: string | undefined
+    serverName: string
+  }>
 
   openInbox(): void
   openRemote(): void
+  openPluginsHub(): void
+  loadPluginUiApps(): Promise<void>
+  openPluginApp(pluginId: string): void
+  openSessionInSplit(sessionId: string, side?: 'left' | 'right'): void
+  togglePinSession(sessionId: string): void
+  bumpSessionActivity(sessionId: string): void
+  reorderSplitPanes(fromId: string, toId: string): void
+  closeSplitSession(sessionId: string): void
+  focusSplitPane(sessionId: string): void
+  focusSplitSolo(sessionId: string): void
+  clearSplitSessions(): void
   loadActionInbox(): Promise<void>
   runVerificationGate(sessionId: string): Promise<void>
   loadEnginePacks(): Promise<void>
@@ -58,6 +99,10 @@ export const createOrchestrationSlice: Slice<OrchestrationSlice> = (set, get) =>
   sandboxAvailability: null,
   hibernatedSessions: {},
   sessionLastVisited: {},
+  pinnedSessionIds: loadPinnedSessionIds(),
+  splitSessionIds: [],
+  activePluginAppId: null,
+  pluginUiApps: [],
 
   openInbox: () => {
     set({ view: 'inbox' })
@@ -67,6 +112,90 @@ export const createOrchestrationSlice: Slice<OrchestrationSlice> = (set, get) =>
   },
   openRemote: () => {
     set({ view: 'remote' })
+  },
+  openPluginsHub: () => {
+    set({ view: 'plugins' })
+    void get().loadPluginUiApps()
+  },
+  loadPluginUiApps: async () => {
+    try {
+      const pluginUiApps = await api.listPluginUiApps()
+      set({ pluginUiApps })
+    } catch {
+      /* ignore */
+    }
+  },
+  openPluginApp: (pluginId) => {
+    set({ view: 'plugin-app', activePluginAppId: pluginId })
+  },
+  togglePinSession: (sessionId) => {
+    const prev = get().pinnedSessionIds
+    const next = prev.includes(sessionId) ? prev.filter((id) => id !== sessionId) : [sessionId, ...prev]
+    savePinnedSessionIds(next)
+    set({ pinnedSessionIds: next })
+  },
+  bumpSessionActivity: (sessionId) => {
+    const now = Date.now()
+    set((s) => ({
+      sessions: s.sessions.map((x) =>
+        x.id === sessionId ? { ...x, lastActiveAt: Math.max(x.lastActiveAt, now) } : x
+      )
+    }))
+  },
+  openSessionInSplit: (sessionId, side = 'right') => {
+    const state = get()
+    const primary = state.activeId
+    if (!primary || primary === sessionId) {
+      void state.openSession(sessionId)
+      return
+    }
+    const base = state.splitSessionIds.length > 0 ? state.splitSessionIds : [primary]
+    if (base.includes(sessionId)) {
+      set({ view: 'session', activeId: sessionId })
+      void state.retryHistory(sessionId)
+      return
+    }
+    // Keep up to 3 chats side by side in stable left-to-right order
+    const next = side === 'left' ? [sessionId, ...base.slice(0, 2)] : [...base.slice(-2), sessionId]
+    set({ view: 'session', splitSessionIds: next, activeId: sessionId })
+    void state.retryHistory(sessionId)
+  },
+  reorderSplitPanes: (fromId, toId) => {
+    if (fromId === toId) return
+    const list = [...get().splitSessionIds]
+    const fromIdx = list.indexOf(fromId)
+    const toIdx = list.indexOf(toId)
+    if (fromIdx < 0 || toIdx < 0) return
+    const [moved] = list.splice(fromIdx, 1)
+    list.splice(toIdx, 0, moved!)
+    set({ splitSessionIds: list })
+  },
+  closeSplitSession: (sessionId) => {
+    const state = get()
+    const remaining = state.splitSessionIds.filter((id) => id !== sessionId)
+    if (remaining.length <= 1) {
+      const target = remaining[0]
+      set({ splitSessionIds: [] })
+      if (target && target !== state.activeId) void state.openSession(target)
+      return
+    }
+    set({ splitSessionIds: remaining })
+    if (sessionId === state.activeId && remaining[0]) {
+      void state.openSession(remaining[0])
+    }
+  },
+  focusSplitPane: (sessionId) => {
+    const state = get()
+    if (state.activeId === sessionId) return
+    set({ activeId: sessionId })
+    void state.retryHistory(sessionId)
+  },
+  focusSplitSolo: (sessionId) => {
+    set({ splitSessionIds: [] })
+    void get().openSession(sessionId)
+  },
+  clearSplitSessions: () => {
+    set({ splitSessionIds: [] })
   },
 
   loadActionInbox: async () => {

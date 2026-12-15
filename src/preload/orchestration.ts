@@ -36,5 +36,8 @@ export const orchestrationCommands: { [K in keyof OrchestrationApi]: BridgeFn<K>
   syncProjectRules: command('syncProjectRules'),
   getEngineCostDashboard: command('getEngineCostDashboard'),
   checkLiveQuotas: command('checkLiveQuotas'),
-  resetMusePoolCooldowns: command('resetMusePoolCooldowns')
+  resetMusePoolCooldowns: command('resetMusePoolCooldowns'),
+  listPluginUiApps: command('listPluginUiApps'),
+  openPluginUiApp: command('openPluginUiApp'),
+  callPluginUiTool: command('callPluginUiTool')
 }

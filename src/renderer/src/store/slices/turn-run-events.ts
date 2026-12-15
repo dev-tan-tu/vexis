@@ -30,6 +30,7 @@ export const runEvents: EventHandlers<
   'turn.started': (set, get, e) => {
     const sid = e.sessionId
     evlog('turn.started', { sid, wake: !!e.wake })
+    get().bumpSessionActivity(sid)
     if (e.wake) appendItem(set, sid, { id: e.turnId, role: 'wake', tasks: e.wake, at: Date.now() })
     const traits = e.steerTraits
     if (traits) set((s) => ({ steerTraits: { ...s.steerTraits, [sid]: traits } }))

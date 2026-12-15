@@ -12,6 +12,7 @@ import { ParentCrumb } from './titlebar/ParentCrumb'
 import { ScheduledCrumb } from './titlebar/ScheduledCrumb'
 import { RemoteControl } from './titlebar/RemoteControl'
 import { CompanionRemoteButton } from './titlebar/CompanionRemoteButton'
+import { SplitChatButton } from './titlebar/SplitChatButton'
 import { RepeatChip, RunChip } from './titlebar/ScheduleChip'
 import { UpdateLink } from './titlebar/UpdateLink'
 import { SessionTitle } from './titlebar/SessionTitle'
@@ -95,6 +96,7 @@ export function Titlebar() {
         {showTools && <ContextMeter />}
         {view !== 'firstrun' && <AttentionRoster />}
         <TitlebarMessages />
+        {view !== 'firstrun' && <SplitChatButton />}
         {view !== 'firstrun' && <CompanionRemoteButton />}
         {view !== 'firstrun' && (
           <button

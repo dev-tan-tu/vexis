@@ -64,9 +64,19 @@ export function shownStatuses(s: StatusState): Record<string, SessionStatus> {
 }
 
 export function statusPatch(s: State, sid: string, status: SessionStatus): Partial<State> {
+  const now = Date.now()
+  const shouldBump =
+    status === 'running' ||
+    status === 'idle' ||
+    status === 'awaiting-permission' ||
+    status === 'awaiting-input'
+  const sessions = shouldBump
+    ? s.sessions.map((x) => (x.id === sid ? { ...x, status, lastActiveAt: Math.max(x.lastActiveAt, now) } : x))
+    : s.sessions
   return {
+    sessions,
     statuses: { ...s.statuses, [sid]: status },
-    localStatusAt: { ...s.localStatusAt, [sid]: Date.now() },
+    localStatusAt: { ...s.localStatusAt, [sid]: now },
     ...(s.presenceLit[sid] ? { presenceLit: without(s.presenceLit, sid) } : {})
   }
 }

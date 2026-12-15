@@ -27,6 +27,9 @@ export interface PluginView {
   title?: string
   description?: string
   version?: string
+  source?: string
+  iconDataUrl?: string
+  suggestedPrompts?: string[]
   enabled: boolean
   parts: PluginPart[]
   hooks?: 'trusted' | 'untrusted' | 'changed'
@@ -52,6 +55,8 @@ export interface PluginOffer {
   marketplace: string
   title?: string
   description?: string
+  version?: string
+  iconUrl?: string
   installed: boolean
   parts?: PluginPart[]
 }

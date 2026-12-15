@@ -1,11 +1,12 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useStore, projectsForWorkspace } from '../store'
 import { Plus, Search, BarChart } from './icons'
 import { AccountFoot } from './sidebar/AccountFoot'
 import { SelectionLayer } from './sidebar/SelectionBar'
 import { EngineUsageBox } from './sidebar/EngineUsageBox'
 import { ProjectRow } from './sidebar/ProjectRow'
+import { PinnedSection } from './sidebar/PinnedSection'
 import { focusedProject } from '../store/slices/project-focus'
 import { ScheduledNavRow } from './sidebar/ScheduledNavRow'
 import { ListLabel, useSideFind } from './sidebar/SideFind'
@@ -32,6 +33,15 @@ export function Sidebar() {
   const openDashboard = useStore((s) => s.openDashboard)
   const openInbox = useStore((s) => s.openInbox)
   const openRemote = useStore((s) => s.openRemote)
+  const openPluginsHub = useStore((s) => s.openPluginsHub)
+  const pluginUiApps = useStore((s) => s.pluginUiApps)
+  const activePluginAppId = useStore((s) => s.activePluginAppId)
+  const loadPluginUiApps = useStore((s) => s.loadPluginUiApps)
+  const openPluginApp = useStore((s) => s.openPluginApp)
+
+  useEffect(() => {
+    void loadPluginUiApps()
+  }, [loadPluginUiApps])
   const inboxCount = useStore((s) => (s.actionInbox?.pendingGateCount ?? 0) + (s.actionInbox?.verificationFailedCount ?? 0))
   const sessionSort = useStore((s) => s.sessionSort)
   const engAlways = useStore((s) => s.sessionEngineIcons === 'always')
@@ -102,6 +112,38 @@ export function Sidebar() {
             {inboxCount > 0 && <span className="nav-key">{inboxCount}</span>}
           </a>
           <a
+            className={view === 'plugins' ? 'active' : ''}
+            onClick={openPluginsHub}
+            data-tip="Plugins Manager — Antigravity, Claude Code & Codex plugins"
+          >
+            <svg viewBox="0 0 16 16" width={14} height={14} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+              <rect x="2" y="2" width="5" height="5" rx="1.2" />
+              <rect x="9" y="2" width="5" height="5" rx="1.2" />
+              <rect x="2" y="9" width="5" height="5" rx="1.2" />
+              <rect x="9" y="9" width="5" height="5" rx="1.2" />
+            </svg>
+            Plugins
+          </a>
+          {pluginUiApps.map((pApp) => (
+            <a
+              key={pApp.pluginId}
+              className={view === 'plugin-app' && activePluginAppId === pApp.pluginId ? 'active' : ''}
+              onClick={() => openPluginApp(pApp.pluginId)}
+              data-tip={pApp.description || `Open ${pApp.title} panel`}
+            >
+              {pApp.iconDataUrl ? (
+                <img
+                  src={pApp.iconDataUrl}
+                  alt=""
+                  style={{ width: 15, height: 15, borderRadius: 4, objectFit: 'contain', flexShrink: 0 }}
+                />
+              ) : (
+                <BarChart />
+              )}
+              {pApp.title.replace(/\s+Bridge$/i, '')}
+            </a>
+          ))}
+          <a
             className={view === 'remote' ? 'active' : ''}
             onClick={openRemote}
             data-tip="Remote SSH/Docker, Mobile Companion, Checkpoints & Rules Sync"
@@ -121,6 +163,7 @@ export function Sidebar() {
           <ScheduledNavRow />
         </nav>
 
+        {!firstRun && <PinnedSection filter={q} />}
         {!firstRun && <ListLabel find={find} />}
 
         {}

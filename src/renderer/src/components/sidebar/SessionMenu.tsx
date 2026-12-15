@@ -123,9 +123,29 @@ interface MenuProps {
   onRename: () => void
 }
 
+function PinGlyph({ filled }: { filled?: boolean }) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M9.8 2.2 13.8 6.2 11.4 8.6l-.7 3.1-2.5-2.5L4.4 13l-1.4-1.4 3.8-3.8-2.5-2.5 3.1-.7z" />
+    </svg>
+  )
+}
+
+function SplitGlyph() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="2" y="2.5" width="12" height="11" rx="1.8" />
+      <line x1="8" y1="2.5" x2="8" y2="13.5" />
+    </svg>
+  )
+}
+
 function MenuItems({ session, pos, onClose, onRename, openSheet }: MenuProps & { pos: MenuPos; openSheet: (sheet: RowSheetKind) => void }) {
   const archiveSession = useStore((s) => s.archiveSession)
   const openScheduleForm = useStore((s) => s.openScheduleForm)
+  const pinned = useStore((s) => s.pinnedSessionIds.includes(session.id))
+  const togglePinSession = useStore((s) => s.togglePinSession)
+  const openSessionInSplit = useStore((s) => s.openSessionInSplit)
   const parent = useDetachParent(session)
   const kids = useStore((s) => childrenOf(s.sessions, session.id).length)
   const inWorktree = useStore((s) => inListedWorktree(s, session))
@@ -133,6 +153,27 @@ function MenuItems({ session, pos, onClose, onRename, openSheet }: MenuProps & {
 
   return (
     <RailMenu pos={pos} onClose={onClose} className="ctx-menu">
+      <button
+        onClick={() => {
+          onClose()
+          log('rail-menu', { action: pinned ? 'unpin' : 'pin', sessionId: session.id })
+          togglePinSession(session.id)
+        }}
+      >
+        <PinGlyph filled={pinned} />
+        {pinned ? 'Unpin chat' : 'Pin chat'}
+      </button>
+      <button
+        onClick={() => {
+          onClose()
+          log('rail-menu', { action: 'openSplit', sessionId: session.id })
+          openSessionInSplit(session.id)
+        }}
+      >
+        <SplitGlyph />
+        Open Side by Side
+      </button>
+      <div className="rail-div" />
       <button onClick={() => { onClose(); onRename() }}>
         <RenameGlyph />
         {t('common.rename')}

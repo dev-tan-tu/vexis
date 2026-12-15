@@ -97,12 +97,12 @@
   --scrim: rgba(4, 6, 9, 0.6);
   --scrim-soft: rgba(4, 6, 9, 0.35);
 
-  --font-ui: 'Instrument Sans Variable', 'Instrument Sans', -apple-system,
-    BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', 'SF Mono',
+  --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter',
+    'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'SF Mono', 'JetBrains Mono Variable', 'JetBrains Mono',
     ui-monospace, Menlo, Consolas, monospace;
 
-  --fs-body: calc(14px * var(--ui-k, 1));
+  --fs-body: calc(13.5px * var(--ui-k, 1));
   --fs-rail: calc(12px * var(--ui-k, 1));
   --fs-micro: var(--fs-body);
   --fs-label: var(--fs-body);
@@ -114,7 +114,7 @@
   --fs-h1: calc(24px * var(--ui-k, 1));
   --fs-display: calc(32px * var(--ui-k, 1));
 
-  --fs-read: calc(13px * var(--content-k, 1));
+  --fs-read: calc(14px * var(--content-k, 1));
   --fs-read-sm: var(--fs-read);
   --fs-read-h4: calc(14px * var(--content-k, 1));
   --fs-read-h3: calc(16px * var(--content-k, 1));
@@ -124,25 +124,25 @@
   --fs-code-meta: var(--fs-code);
 
   --fw-regular: 400;
-  --fw-medium: 500;
-  --fw-semibold: 600;
-  --fw-bold: 700;
+  --fw-medium: 450;
+  --fw-semibold: 550;
+  --fw-bold: 600;
 
   --lh-flush: 1;
-  --lh-tight: 1.2;
+  --lh-tight: 1.25;
   --lh-ui: 1.45;
   --lh-read: 1.65;
   --measure-col: 690px;
   --measure-msg: 48ch;
 
   --track-display: -0.015em;
-  --track-normal: 0;
-  --track-engraved: 0.08em;
+  --track-normal: -0.006em;
+  --track-engraved: 0.06em;
 
   --type-read: var(--fw-regular) var(--fs-read) / var(--lh-read) var(--font-ui);
   --type-body: var(--fw-regular) var(--fs-body) / var(--lh-ui) var(--font-ui);
-  --type-ui: var(--fw-medium) var(--fs-ui) / var(--lh-ui) var(--font-ui);
-  --type-caption: var(--fw-medium) var(--fs-caption) / var(--lh-ui) var(--font-ui);
+  --type-ui: var(--fw-regular) var(--fs-ui) / var(--lh-ui) var(--font-ui);
+  --type-caption: var(--fw-regular) var(--fs-caption) / var(--lh-ui) var(--font-ui);
   --type-h3: var(--fw-semibold) var(--fs-h3) / var(--lh-tight) var(--font-ui);
   --type-h2: var(--fw-semibold) var(--fs-h2) / var(--lh-tight) var(--font-ui);
   --type-h1: var(--fw-semibold) var(--fs-h1) / var(--lh-tight) var(--font-ui);

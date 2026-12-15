@@ -11,6 +11,12 @@
  */
 
 html:not([data-theme='light']) {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-weight: 400;
+  letter-spacing: -0.006em;
+
   /* Core Antigravity neutral obsidian & graphite surfaces */
   --bg: #050507;
   --surface: #050507;

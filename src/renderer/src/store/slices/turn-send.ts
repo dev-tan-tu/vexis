@@ -220,6 +220,7 @@ export async function sendPrompt(set: StoreSet, get: StoreGet, typed: SendPayloa
     running: turnRunning(get(), id)
   })
   const payload = hasExtras(get, id, typed) ? await withExtras(get, id, typed) : typed
+  get().bumpSessionActivity(id)
   const draft = { itemId: nextId(), payload, statusAt: get().localStatusAt[id] }
   await fire(set, get, { ...draft, shown: show(set, get, draft) })
 }
