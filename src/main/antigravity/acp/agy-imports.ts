@@ -1,10 +1,9 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
-import { existsSync } from 'node:fs'
 import { AGY_ACP_ID_PREFIX, AGY_DEFAULT_MODEL, agyAgentSessionId } from '@shared/antigravity'
 import type { ExternalSession } from '../../ports'
 import { AGY_IMPORTED_TURN, isUserStep, type LedgerEntry } from '../item-ids'
 import type { PromptLedgers } from '../ledger'
-import { changeStamp, conversationFile } from '../local/agy-data'
+import { changeStamp, copyConversationIntoCli, fresherConversationFile } from '../local/agy-data'
 import { readAgySteps } from '../local/steps'
 import type { AgySummaries } from '../local/summaries'
 import { watchConversations } from '../local/watch'
@@ -14,6 +13,7 @@ import type { AcpRecordStore } from './record'
 
 export interface AgyImportsDeps {
   dataDir: () => string
+  extraDataDirs?: () => readonly string[]
   summaries: AgySummaries
   own: AgyOwnSessions
   record: AcpRecordStore
@@ -40,6 +40,10 @@ export class AgyImports {
 
   public constructor(private readonly deps: AgyImportsDeps) {}
 
+  private allDataDirs(): string[] {
+    return [...new Set([this.deps.dataDir(), ...(this.deps.extraDataDirs?.() ?? [])])]
+  }
+
   public discover(folder: string): ExternalSession[] {
     return this.deps.summaries
       .inFolder(folder)
@@ -58,7 +62,7 @@ export class AgyImports {
   public pending(cid: string): string | undefined {
     const agyId = agyIdOf(cid)
     if (!agyId || this.deps.record.has(cid)) return undefined
-    return existsSync(conversationFile(this.deps.dataDir(), agyId)) ? agyId : undefined
+    return fresherConversationFile(this.allDataDirs(), agyId) ? agyId : undefined
   }
 
   public folderOf(agyId: string): string | undefined {
@@ -66,8 +70,9 @@ export class AgyImports {
   }
 
   public steps(cid: string, agyId: string): AcpStep[] | undefined {
-    const file = conversationFile(this.deps.dataDir(), agyId)
-    const stamp = changeStamp(file)
+    const file = fresherConversationFile(this.allDataDirs(), agyId)
+    if (!file) return undefined
+    const stamp = `${file}|${changeStamp(file)}`
     const last = this.read.get(cid)
     if (last?.stamp === stamp) return last.steps
     const steps = readAgySteps(file, cid)
@@ -81,6 +86,8 @@ export class AgyImports {
   public adopt(cid: string): void {
     const agyId = this.pending(cid)
     if (!agyId) return
+    const srcFile = fresherConversationFile(this.allDataDirs(), agyId)
+    if (srcFile) copyConversationIntoCli(srcFile, this.deps.dataDir(), agyId)
     const steps = this.steps(cid, agyId)
     if (!steps) throw new Error('its history file can’t be read right now. Try again in a moment.')
     this.read.delete(cid)
@@ -91,10 +98,15 @@ export class AgyImports {
   }
 
   public watch(onSession: (agentSessionId: string, cwd: string) => void): () => void {
-    return watchConversations(this.deps.dataDir(), (agyId) => {
-      if (this.deps.own.has(agyId)) return
-      const folder = this.folderOf(agyId)
-      if (folder) onSession(agyAgentSessionId(importedCid(agyId)), folder)
-    })
+    const stops = this.allDataDirs().map((dir) =>
+      watchConversations(dir, (agyId) => {
+        if (this.deps.own.has(agyId)) return
+        const folder = this.folderOf(agyId)
+        if (folder) onSession(agyAgentSessionId(importedCid(agyId)), folder)
+      })
+    )
+    return () => {
+      for (const stop of stops) stop()
+    }
   }
 }

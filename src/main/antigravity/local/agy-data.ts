@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
-import { closeSync, existsSync, openSync, readdirSync, readSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { closeSync, copyFileSync, cpSync, existsSync, mkdirSync, openSync, readdirSync, readSync, renameSync, rmSync, statSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
 import { logger } from '../../platform/logger'
@@ -12,9 +12,67 @@ export function agyDataDir(home: string, env: NodeJS.ProcessEnv, devOverrides: b
   return override || join(home, '.gemini', 'antigravity-cli')
 }
 
+export const agyDesktopDataDir = (home: string): string => join(home, '.gemini', 'antigravity')
+export const defaultPlaygroundDir = (home: string): string => join(home, 'ShanFlow', 'Playground')
+
 export const summariesFile = (dataDir: string): string => join(dataDir, 'conversation_summaries.db')
 export const conversationsDir = (dataDir: string): string => join(dataDir, 'conversations')
 export const conversationFile = (dataDir: string, agyId: string): string => join(conversationsDir(dataDir), `${agyId}.db`)
+
+export function fileMtime(file: string): number {
+  const at = (f: string): number => (existsSync(f) ? statSync(f).mtimeMs : 0)
+  return Math.max(at(file), at(`${file}-wal`))
+}
+
+export function fresherConversationFile(dirs: readonly string[], agyId: string): string | undefined {
+  let best: string | undefined
+  let bestMtime = -1
+  for (const dir of dirs) {
+    const candidate = conversationFile(dir, agyId)
+    if (!existsSync(candidate)) continue
+    const mtime = fileMtime(candidate)
+    if (!best || mtime > bestMtime) {
+      best = candidate
+      bestMtime = mtime
+    }
+  }
+  return best
+}
+
+export function copyConversationIntoCli(srcFile: string, cliDir: string, agyId: string): void {
+  const dstFile = conversationFile(cliDir, agyId)
+  if (srcFile === dstFile) return
+  const dstDir = conversationsDir(cliDir)
+  mkdirSync(dstDir, { recursive: true })
+  const tmp = join(dstDir, `.${agyId}.db.tmp`)
+  try {
+    const ok = readDb(
+      srcFile,
+      (db) => {
+        db.exec(`VACUUM INTO '${tmp.replace(/'/g, "''")}'`)
+        return true
+      },
+      false
+    )
+    if (!ok) copyFileSync(srcFile, tmp)
+    renameSync(tmp, dstFile)
+  } finally {
+    try {
+      rmSync(tmp, { force: true })
+    } catch {
+      /* ignore */
+    }
+  }
+  const srcBrain = join(dirname(dirname(srcFile)), 'brain', agyId)
+  const dstBrain = join(cliDir, 'brain', agyId)
+  if (existsSync(srcBrain) && !existsSync(dstBrain)) {
+    try {
+      cpSync(srcBrain, dstBrain, { recursive: true })
+    } catch (err) {
+      log.warn(`brain copy for ${agyId} failed: ${err instanceof Error ? err.message : String(err)}`)
+    }
+  }
+}
 
 function source(file: string): string | URL {
   if (existsSync(`${file}-wal`)) return file

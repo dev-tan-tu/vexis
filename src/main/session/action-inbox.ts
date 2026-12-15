@@ -76,11 +76,18 @@ export class ActionInbox {
       }
     }
 
-    // Check recently active idle sessions (cap to 20 to keep git probing fast) for unreviewed diffs.
-    const candidates = sessions
-      .filter((s) => s.status === 'idle' && !seenGateSessions.has(s.id))
-      .sort((a, b) => b.lastActiveAt - a.lastActiveAt)
-      .slice(0, 20)
+    // Check recently active idle sessions (cap to 20 distinct roots to keep git probing fast) for unreviewed diffs.
+    const seenRoots = new Set<string>()
+    const candidates: typeof sessions = []
+    for (const s of sessions
+      .filter((x) => x.status === 'idle' && !seenGateSessions.has(x.id))
+      .sort((a, b) => b.lastActiveAt - a.lastActiveAt)) {
+      const root = sessionRoot(s)
+      if (seenRoots.has(root)) continue
+      seenRoots.add(root)
+      candidates.push(s)
+      if (candidates.length >= 20) break
+    }
 
     const diffCounts = await Promise.all(
       candidates.map(async (s) => ({

@@ -110,6 +110,7 @@ export class ExternalSessionImport {
   private interval: ReturnType<typeof setInterval> | undefined
   private unwatch: (() => void) | undefined
   private readonly following = new Map<string, ReturnType<typeof setTimeout>>()
+  private readonly projectRefreshTimers = new Map<string, ReturnType<typeof setTimeout>>()
 
   public constructor(
     private readonly ports: ImportPorts & Pick<Ports, 'projectStore'>,
@@ -130,13 +131,31 @@ export class ExternalSessionImport {
     this.unwatch?.()
     for (const timer of this.following.values()) clearTimeout(timer)
     this.following.clear()
+    for (const timer of this.projectRefreshTimers.values()) clearTimeout(timer)
+    this.projectRefreshTimers.clear()
   }
 
   public written(agentSessionId: string, cwd: string): void {
-    if (this.listed(agentSessionId) || this.following.has(agentSessionId)) return
+    if (this.ports.sessionStore.isHidden(agentSessionId) || this.following.has(agentSessionId)) return
     const project = this.ports.projectStore.listProjects().find((p) => importRoots(this.ports, p).some((r) => samePath(r.path, cwd)))
-    if (project) this.follow(agentSessionId, project, this.now(), 0)
-    else this.unknownFolder?.(cwd)
+    if (!project) {
+      if (!this.listed(agentSessionId)) this.unknownFolder?.(cwd)
+      return
+    }
+    if (this.listed(agentSessionId)) {
+      this.scheduleProjectRefresh(project)
+      return
+    }
+    this.follow(agentSessionId, project, this.now(), 0)
+  }
+
+  private scheduleProjectRefresh(project: Project): void {
+    if (this.projectRefreshTimers.has(project.id)) return
+    const timer = setTimeout(() => {
+      this.projectRefreshTimers.delete(project.id)
+      void this.project(project, false)
+    }, 500)
+    this.projectRefreshTimers.set(project.id, timer)
   }
 
   private follow(agentSessionId: string, project: Project, since: number, attempt: number): void {

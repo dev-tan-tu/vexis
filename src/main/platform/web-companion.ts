@@ -385,7 +385,8 @@ const MOBILE_HTML = `<!doctype html>
   .jump-btn.show { display: flex; }
 
   /* Thumb-zone Action Inbox */
-  .inbox { padding: 0 12px; display: flex; flex-direction: column; gap: 8px; }
+  .inbox { padding: 0 12px; display: flex; flex-direction: column; gap: 8px; max-height: 36vh; overflow-y: auto; flex-shrink: 0; }
+  .inbox:empty { display: none; }
   .perm {
     background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.35);
     border-radius: 14px; padding: 11px 13px; margin-bottom: 6px;
@@ -1255,7 +1256,8 @@ const MOBILE_HTML = `<!doctype html>
     if (!quotas.length) loadQuota(false);
     else renderQuota();
     const inboxEl = document.getElementById('inbox');
-    inboxEl.innerHTML = (data.inbox || []).map(i =>
+    const actionableInbox = (data.inbox || []).filter(i => i.kind !== 'review-ready' && (i.requestId || !activeSid || i.sessionId === activeSid));
+    inboxEl.innerHTML = actionableInbox.map(i =>
       '<div class="perm"><strong>' + esc(i.title) + '</strong><div class="muted" style="margin-top:2px">' + esc(i.detail) + '</div>' +
       (i.requestId ? '<div class="row"><button class="ok" onclick="decide(\\'' + i.requestId + '\\',true)">Approve</button><button class="bad" onclick="decide(\\'' + i.requestId + '\\',false)">Deny</button></div>' : '') +
       '</div>'

@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Mai Hữu Lợi. Licensed under PolyForm Strict 1.0.0.
-import { mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { agyConversationId, agyThoughtLevel, agyWireModel } from '@shared/antigravity'
@@ -29,7 +29,7 @@ import { acpEnv, spawnAgy, type SpawnAgy } from './acp/process'
 import { AcpRecordStore } from './acp/record'
 import { AgyImports } from './acp/agy-imports'
 import { AgyOwnSessions } from './acp/own-sessions'
-import { agyAccountEmail, agyDataDir } from './local/agy-data'
+import { agyAccountEmail, agyDataDir, agyDesktopDataDir, defaultPlaygroundDir } from './local/agy-data'
 import { AgySummaries } from './local/summaries'
 import { AcpRemote } from './acp/remote'
 import { AcpRun, type AcpRunDeps } from './acp/run'
@@ -78,8 +78,25 @@ export class AntigravityEngine implements ExternalEnginePort, CrossAgentRunner {
     const record = new AcpRecordStore(saveDir, (id) => own.add(id))
     const cache = new HistoryCache()
     this.ledgers = new PromptLedgers(saveDir())
-    const dataDir = (): string => agyDataDir(deps.env.HOME ?? homedir(), deps.env, this.devOverrides)
-    const imports = new AgyImports({ dataDir, summaries: new AgySummaries(dataDir), own, record, ledgers: this.ledgers })
+    const home = deps.env.HOME ?? homedir()
+    const dataDir = (): string => agyDataDir(home, deps.env, this.devOverrides)
+    const extraDataDirs = (): readonly string[] => {
+      if (this.devOverrides && deps.env.CCUI_AGY_DATA) return []
+      const desktop = agyDesktopDataDir(home)
+      return desktop === dataDir() ? [] : [desktop]
+    }
+    const fallbackFolder = (): string | undefined => {
+      const playground = defaultPlaygroundDir(home)
+      return existsSync(playground) ? playground : undefined
+    }
+    const imports = new AgyImports({
+      dataDir,
+      extraDataDirs,
+      summaries: new AgySummaries(dataDir, extraDataDirs, fallbackFolder),
+      own,
+      record,
+      ledgers: this.ledgers
+    })
     this.records = new TurnRecords(saveDir)
     this.appTools = new AgyAppTools(deps.appTools)
     this.signIn = new AcpAuth({
